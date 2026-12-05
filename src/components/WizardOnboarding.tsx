@@ -24,6 +24,7 @@ import WheelPicker from './WheelPicker';
 import { useLang } from '../context/language';
 import { phoneCountries, type PhoneCountry } from '../data/phoneCountries';
 import WizardTopBar from './WizardTopBar';
+import FloatingWhatsAppButton from './FloatingWhatsAppButton';
 import { REGISTRATION_LIMITS, REGISTRATION_PLANS, UUID_PATTERN, getBmiAnalysis, validateRegistration } from '../../supabase/functions/_shared/registration';
 import { clearSubmissionAttempt, normalizePhoneInput, registrationStorage, sendRegistrationRequest, submissionIdFor } from '../lib/registration';
 
@@ -254,7 +255,8 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
   // -------------------------------------------------------------
   if (step === 'welcome') {
     return (
-      <div className="min-h-screen bg-dark-950 flex flex-col justify-between px-4 py-6 relative overflow-hidden" dir={dir}>
+      <div className="min-h-screen bg-dark-950 flex flex-col justify-between px-4 pt-6 pb-24 relative overflow-hidden" dir={dir}>
+        <FloatingWhatsAppButton />
         {/* Top Language Toggle */}
         <div className="w-full max-w-xl mx-auto flex justify-between items-center py-2 relative z-20">
           <div className="flex items-center gap-2">
@@ -459,7 +461,8 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
   // -------------------------------------------------------------
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-dark-950 py-12 px-4 relative" dir={dir}>
+      <div className="min-h-screen bg-dark-950 pt-12 pb-24 px-4 relative" dir={dir}>
+        <FloatingWhatsAppButton />
         <div className="w-full max-w-4xl mx-auto flex justify-between items-center mb-6">
           <Link to="/home" className="text-xs font-bold text-gold hover:underline">
             {t('← الانتقال للصفحة الرئيسية', '← Go to Homepage')}
