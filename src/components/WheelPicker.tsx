@@ -97,6 +97,7 @@ export default function WheelPicker({
               key={item}
               type="button"
               role="option"
+              tabIndex={-1}
               aria-selected={item === value}
               className={`wheel-picker-item ${item === value ? 'is-selected' : ''} ${distance > 2 ? 'is-distant' : ''}`}
               onClick={() => selectValue(item)}

@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { Window } from 'happy-dom';
 
-// Exercise the real production bundle, including the router, provider, and pickers.
+// Happy DOM runs one script. Inline the lazy home route for these offline UI tests.
 const result = await build({
   root: fileURLToPath(new URL('..', import.meta.url)),
   logLevel: 'silent',
-  build: { write: false },
+  build: { write: false, rolldownOptions: { output: { codeSplitting: false } } },
 });
 const bundle = result.output.find((item) => item.type === 'chunk' && item.isEntry);
 assert.ok(bundle);
@@ -18,9 +18,9 @@ const stylesheet = result.output
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-async function assessment(width, lang = 'ar') {
+async function assessment(width, lang = 'ar', route = '/') {
   const window = new Window({
-    url: 'https://registration.example/', width, height: 844,
+    url: 'https://registration.example' + route, width, height: 844,
     settings: {
       enableJavaScriptEvaluation: true,
       disableCSSFileLoading: true,
@@ -59,9 +59,9 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
   test(`assessment starts and navigates at ${width}px in ${lang}`, async () => {
     const { window, errors, button } = await assessment(width, lang);
     try {
-      button(lang === 'ar' ? 'ابدئي الآن' : 'Start Now').click();
+      button(lang === 'ar' ? 'ابدئي تقييمكِ الشخصي' : 'Start my assessment').click();
       await settle();
-      assert.match(window.document.querySelector('h2').textContent,
+      assert.match(window.document.querySelector('h3').textContent,
         lang === 'ar' ? /كم عمرك/ : /How old are you/);
       assert.equal(window.document.querySelectorAll('[role="listbox"]').length, 1);
       const trap = window.document.querySelector('[name="website"]');
@@ -69,7 +69,7 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
       // A bot-only field must not create an off-screen scroll area on RTL phones.
       assert.equal(window.getComputedStyle(trap.parentElement).display, 'none');
 
-      button(lang === 'ar' ? 'متابعة' : 'Continue').click();
+      button(lang === 'ar' ? 'تأكيد العمر والمتابعة' : 'Confirm age and continue').click();
       await settle();
       assert.equal(window.document.querySelectorAll('[role="listbox"]').length, 2);
       button(lang === 'ar' ? 'السابق' : 'Back').click();
@@ -77,7 +77,7 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
       assert.equal(window.document.querySelectorAll('[role="listbox"]').length, 1);
       button(lang === 'ar' ? 'السابق' : 'Back').click();
       await settle();
-      assert.ok(button(lang === 'ar' ? 'ابدئي الآن' : 'Start Now'));
+      assert.ok(button(lang === 'ar' ? 'ابدئي تقييمكِ الشخصي' : 'Start my assessment'));
       assert.deepEqual(errors, []);
     } finally {
       await window.happyDOM.close();
@@ -93,100 +93,180 @@ async function fillInput(window, element, value) {
   await settle();
 }
 
-async function reachPlanSelection(window, button) {
-  button('ابدئي الآن').click();
-  await settle();
-  for (let question = 0; question < 7; question++) {
-    button('متابعة').click();
-    await settle();
-  }
-  assert.match(window.document.querySelector('h2').textContent, /الاعتبارات الصحية/);
-  await fillInput(window, window.document.querySelector('textarea'), 'لا يوجد');
-  await fillInput(window, window.document.querySelector('input[maxlength="1000"]'), 'لا يوجد');
-  button('متابعة').click();
-  await settle();
-  assert.match(window.document.querySelector('h2').textContent, /وسائل التواصل/);
-  await fillInput(window, window.document.querySelector('[autocomplete="country-name"]'), 'السعودية');
-  await fillInput(window, window.document.querySelector('[type="tel"]'), '0512345678');
-  await fillInput(window, window.document.querySelector('input[placeholder="username"]'), 'registration_test');
-  button('إظهار التوصية والنتيجة ✨').click();
+async function click(button, label) {
+  assert.ok(button(label), 'Missing button ' + label);
+  button(label).click();
   await settle();
 }
 
-test('final plan cards follow the current training location after editing answers', async () => {
-  const { window, button, requests } = await assessment(390);
-  const buttons = () => [...window.document.querySelectorAll('button')];
-  function checkCards(expected, expectedCopy) {
-    const cards = [...window.document.querySelectorAll('h3')].map((heading) => heading.parentElement);
+async function reachPlanSelection(context, { named = false, fullCountdown = false } = {}) {
+  const { window, button, requests } = context;
+  const doc = window.document;
+  const press = label => click(button, label);
+  await press('ابدئي تقييمكِ الشخصي');
+  if (named) await fillInput(window, doc.querySelector('[autocomplete="given-name"]'), 'سارة');
+  await press('تأكيد العمر والمتابعة');
+  await press('تأكيد القياسات');
+  await press('متابعة');
+  assert.ok(doc.querySelector('[role=alert]'));
+  await press('زيادة الوزن الصحية والأنثوية');
+  await press('بناء الكتلة العضلية');
+  await press('المنزل');
+  await press('دمبلز');
+  await press('متابعة');
+  await press('مبتدئة');
+  await press('3');
+  await press('متابعة');
+  await press('دراسة وتنقّل');
+  await press('ضيق الوقت');
+  assert.equal(doc.querySelector('textarea'), null);
+  const healthChoice = (index, value) => [...doc.querySelectorAll('fieldset')[index].querySelectorAll('button')]
+    .find(item => item.textContent === value);
+  healthChoice(0, 'نعم').click();
+  await settle();
+  await fillInput(window, doc.querySelector('textarea'), 'ملاحظة شخصية');
+  if (!named) {
+    healthChoice(0, 'لا').click();
+    await settle();
+    assert.equal(doc.querySelector('textarea'), null);
+  }
+  healthChoice(1, 'لا').click();
+  await settle();
+  await press('متابعة');
+  await fillInput(window, doc.querySelector('[autocomplete="country-name"]'), 'السعودية');
+  await fillInput(window, doc.querySelector('[type="tel"]'), '٠٥١٢٣٤٥٦٧٨');
+  if (named) {
+    await press('إنستغرام');
+    await press('عرض تقييمي الأولي');
+    assert.ok(doc.querySelector('[role=alert]'));
+    await fillInput(window, doc.querySelector('input[placeholder="username"]'), '@registration_test');
+  }
+  const originalTimeout = window.setTimeout;
+  let finishAnalysis;
+  if (!fullCountdown) {
+    window.setTimeout = (fn, delay, ...args) => {
+      if (delay === 10000) {
+        finishAnalysis = fn;
+        return 0;
+      }
+      return originalTimeout.call(window, fn, delay, ...args);
+    };
+  }
+  await press('عرض تقييمي الأولي');
+  assert.equal(doc.querySelector('[role=timer] b').textContent, '10');
+  window.setTimeout = originalTimeout;
+  if (fullCountdown) {
+    await new Promise(resolve => setTimeout(resolve, 9450));
+    assert.equal(doc.querySelector('[role=timer] b').textContent, '1');
+    await new Promise(resolve => setTimeout(resolve, 850));
+  } else {
+    finishAnalysis();
+    await settle();
+  }
+  assert.equal(requests.length, 0);
+  assert.match(doc.body.textContent, /تقييم أولي/);
+  assert.equal(doc.body.textContent.includes('يا سارة'), named);
+  assert.equal(doc.body.textContent.includes('سأراعي تفاصيلكِ الصحية'), named);
+  assert.ok(doc.body.textContent.includes('بناء الكتلة العضلية'));
+  assert.match(doc.body.textContent, /تقدّمكِ في تمارين المقاومة/);
+  assert.equal(doc.querySelectorAll('.review-answers button').length, 10);
+}
+
+test('ten-second assessment, personal review, direct edits, final prices and private follow-up', async () => {
+  const context = await assessment(390);
+  const { window, button, requests, errors } = context;
+  const doc = window.document;
+  const press = label => click(button, label);
+  function checkCards(expected, copy) {
+    const cards = [...doc.querySelectorAll('.tier-card')];
     assert.equal(cards.length, expected.length);
     cards.forEach((card, index) => {
-      const [plan, sar, usd] = expected[index];
-      assert.ok(card.querySelector('h3').textContent.includes(plan));
-      for (const phrase of expectedCopy) assert.ok(card.textContent.includes(phrase), phrase);
-      const labels = [...card.querySelectorAll('span')].map((span) => span.textContent.trim());
-      assert.ok(labels.includes(String(sar)) && labels.includes(usd + '$'), card.textContent);
+      const [sar, usd] = expected[index];
+      assert.ok(card.querySelector('.tier-cost strong').textContent.includes(String(sar)));
+      assert.equal(card.querySelector('.tier-cost bdi').textContent, '$' + usd);
+      assert.ok(card.textContent.includes(copy), card.textContent);
     });
   }
 
+  async function editLocation() {
+    doc.querySelector('[aria-label="تعديل المكان والتجهيزات"]').click();
+    await settle();
+  }
+
   try {
-    await reachPlanSelection(window, button);
-    const home = [['Plus', 100, 25], ['Premium', 150, 40]];
-    const gym = [['Plus', 200, 50], ['Premium', 250, 75]];
-    const homeCopy = ['خطة تمارين منزلية / جيم مع شرح مفصل'];
-    checkCards(home, homeCopy);
-    for (const [location, prices, copy] of [
-      ['في الجيم', gym, ['في ناديكِ، وحنان تتابعكِ عن بُعد', 'ضبط المقعد', 'تتابعكِ حنان يوميًا']],
-      ['في المنزل', home, homeCopy],
-      ['المنزل والجيم معاً', gym, ['تتابعكِ حنان عن بُعد', 'بدائل منزلية', 'المتابعة اليومية']],
-    ]) {
-      button('الرجوع لتعديل إجاباتكِ أو قياساتكِ').click();
-      await settle();
-      for (let question = 8; question > 3; question--) {
-        button('السابق').click();
-        await settle();
-      }
-      buttons().find((item) => item.textContent.includes(location)).click();
-      await settle();
-      for (let question = 3; question < 8; question++) {
-        button('متابعة').click();
-        await settle();
-      }
-      button('إظهار التوصية والنتيجة ✨').click();
-      await settle();
-      checkCards(prices, copy);
-    }
-    const toggleLanguage = () => window.document.querySelector('button[aria-label="Toggle Language"]').click();
+    await reachPlanSelection(context, { named: true, fullCountdown: true });
+    const home = [[100,25],[150,40]];
+    const gym = [[200,50],[250,75]];
+    checkCards(home, 'من البيت');
+    await editLocation();
+    await press('النادي');
+    await press('لا');
+    await press('اختيار الأوزان');
+    await press('احفظي التعديل');
+    checkCards(gym, 'وضعية الجسم');
+    assert.match(doc.body.textContent, /قبل أول استخدام/);
+    await editLocation();
+    await press('المنزل');
+    await press('وزن الجسم');
+    await press('احفظي التعديل');
+    checkCards(home, 'من البيت');
+    await editLocation();
+    await press('المنزل والنادي');
+    assert.equal(button('لا').getAttribute('aria-pressed'), 'false');
+    await press('نعم');
+    await press('تكنيك التمرين');
+    await press('احفظي التعديل');
+    await press('يومان');
+    await press('احفظي التعديل');
+    checkCards(gym, 'البدائل المنزلية');
+    assert.ok(doc.body.textContent.includes('83.33'));
+    const toggleLanguage = () => doc.querySelector('button[aria-label="Toggle Language"]').click();
     toggleLanguage();
     await settle();
-    checkCards(gym, ['Hanan coaches you remotely', 'home alternatives', 'Check in daily']);
-    buttons().find((item) => item.textContent.includes('Premium') && item.textContent.includes('Confirm')).click();
-    await settle();
+    checkCards(gym, 'at-home alternatives');
+    await press('Choose 3 months');
+    assert.equal(requests.length, 0);
+    await press('Confirm and send request');
+    assert.equal(requests.length, 1);
     assert.equal(requests[0].trainingLocation, 'both');
     assert.equal(requests[0].selectedPlan.priceSAR, 250);
-    assert.ok(window.document.body.textContent.includes('what equipment you have at home'));
+    assert.equal(requests[0].firstName, 'سارة');
+    assert.equal(requests[0].preferredContact, 'instagram');
+    assert.equal(requests[0].assessment.gymDays, 2);
+    assert.equal(requests[0].assessment.machineExperience, 'yes');
+    assert.deepEqual(requests[0].assessment.gymSupport, ['form']);
+    const draft = new URL(doc.querySelector('a[href*="wa.me"]').href).searchParams.get('text');
+    assert.match(draft, /Premium/);
+    assert.doesNotMatch(draft, /سارة|ملاحظة شخصية|registration_test|512345678/);
     toggleLanguage();
     await settle();
-    assert.ok(window.document.body.textContent.includes('توزيع حصص أسبوعكِ الأول بين المكانين'));
+    assert.ok(doc.body.textContent.includes('وصلني طلبكِ يا سارة'));
+    assert.deepEqual(errors, []);
   } finally {
     await window.happyDOM.close();
   }
 });
 
 for (const missing of ['none', 'randomUUID', 'timeout', 'hasOwn']) {
-  test(`full mobile submission works without ${missing}`, async () => {
-    const { window, errors, button, requests } = await assessment(390);
+  test(`mobile home registration without name or Instagram (missing API: ${missing})`, async () => {
+    const context = await assessment(360, 'ar', '/subscribe/plus');
+    const { window, errors, button, requests } = context;
     try {
-      await reachPlanSelection(window, button);
+      await reachPlanSelection(context);
+      await click(button, 'اختاري باقة الشهرين');
+      assert.equal(requests.length, 0);
       if (missing === 'randomUUID') window.crypto.randomUUID = undefined;
       if (missing === 'timeout') window.AbortSignal.timeout = undefined;
       if (missing === 'hasOwn') window.eval('Object.hasOwn = undefined');
-      const confirm = [...window.document.querySelectorAll('button')]
-        .find((item) => item.textContent.includes('واعتمدي بياناتكِ'));
-      assert.ok(confirm, window.document.body.textContent.slice(-500));
-      confirm.click();
-      await settle();
+      await click(button, 'تأكيد وإرسال طلب الاشتراك');
       assert.equal(requests.length, 1, window.document.body.textContent.slice(0,700));
-      assert.match(requests[0].submissionId, /^[0-9a-f-]{36}$/i);
+      const [request] = requests;
+      assert.match(request.submissionId, /^[0-9a-f-]{36}$/i);
+      assert.equal(request.firstName, '');
+      assert.equal(request.instagram, '');
+      assert.equal(request.healthIssues, 'لا يوجد');
+      assert.equal(request.preferredContact, 'whatsapp');
+      assert.deepEqual([request.age, request.height, request.weight], [24,165,62]);
       assert.ok(window.document.body.textContent.includes('11111111-1111-4111-8111-111111111111'));
       assert.deepEqual(errors, []);
     } finally {
@@ -194,3 +274,48 @@ for (const missing of ['none', 'randomUUID', 'timeout', 'hasOwn']) {
     }
   });
 }
+
+test('entry assets resolve on deep links and refresh', () => {
+  const html = result.output.find(file => file.fileName === 'index.html').source;
+  const files = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
+  assert.ok(files.length >= 2);
+  for (const path of ['/subscribe/plus', '/subscribe/premium', '/home/']) {
+    for (const asset of files) {
+      const url = new URL(asset, 'https://registration.example' + path);
+      assert.ok(result.output.some(file => file.fileName === url.pathname.slice(1)), url.pathname);
+    }
+  }
+});
+
+test('the home page quotes both locations and passes path, plan and location to assessment', async () => {
+  const {window, button, errors} = await assessment(1280, 'ar', '/home');
+  const doc = window.document;
+  try {
+    for (let i = 0; i < 20 && !doc.querySelector('#pricing'); i++) await settle();
+    assert.deepEqual(errors, []);
+    assert.ok(doc.querySelector('#pricing'), doc.body.textContent.slice(0,300));
+    assert.ok(doc.body.textContent.includes('مثال توضيحي للمحادثة'));
+    assert.equal(doc.body.textContent.includes('نشطات الآن'), false);
+    const pathButtons = doc.querySelectorAll('#paths button');
+    pathButtons[2].click();
+    await settle();
+    assert.match(doc.querySelector('#pricing').textContent, /التنحيف والنحت/);
+    assert.match(doc.querySelector('#pricing .tier-cost').textContent, /100/);
+    await click(button, 'النادي');
+    assert.match(doc.querySelector('#pricing .tier-cost').textContent, /200/);
+    await click(button, 'اختاري باقة الثلاثة أشهر');
+    assert.equal(window.location.pathname, '/subscribe/premium');
+    const search = new URLSearchParams(window.location.search);
+    assert.equal(search.get('path'), 'fat-loss');
+    assert.equal(search.get('location'), 'gym');
+    await click(button, 'ابدئي تقييمكِ الشخصي');
+    await click(button, 'تأكيد العمر والمتابعة');
+    await click(button, 'تأكيد القياسات');
+    assert.equal(button('التنحيف والنحت').getAttribute('aria-pressed'), 'true');
+    await click(button, 'تحسين المقاسات');
+    assert.equal(button('النادي').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(errors, []);
+  } finally {
+    await window.happyDOM.close();
+  }
+});

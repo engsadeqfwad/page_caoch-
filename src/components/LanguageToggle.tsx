@@ -25,7 +25,7 @@ export default function LanguageToggle({ className = '' }: LanguageToggleProps) 
 
       {/* AR indicator */}
       <span
-        className={`relative z-10 transition-all duration-300 ${lang === 'ar' ? 'text-gold font-extrabold' : 'text-taupe/60'}`}
+        className={`relative z-10 transition-all duration-300 ${lang === 'ar' ? 'text-cream font-extrabold' : 'text-taupe'}`}
       >
         ع
       </span>
@@ -35,16 +35,10 @@ export default function LanguageToggle({ className = '' }: LanguageToggleProps) 
 
       {/* EN indicator */}
       <span
-        className={`relative z-10 transition-all duration-300 ${lang === 'en' ? 'text-gold font-extrabold' : 'text-taupe/60'}`}
+        className={`relative z-10 transition-all duration-300 ${lang === 'en' ? 'text-cream font-extrabold' : 'text-taupe'}`}
       >
         EN
       </span>
-
-      {/* Active pill indicator */}
-      <span
-        className="relative z-10 w-1.5 h-1.5 rounded-full bg-gold ml-0.5 animate-pulse"
-        style={{ opacity: 0.8 }}
-      />
     </button>
   );
 }

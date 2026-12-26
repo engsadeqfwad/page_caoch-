@@ -1,6 +1,5 @@
 import { CONTACT_EMAIL } from '../config/contact';
 import { Mail } from 'lucide-react';
-import logoImg from '../assets/logo.png';
 import { useLang } from '../context/language';
 
 const socialLinks = [
@@ -37,11 +36,11 @@ export default function Footer() {
           <div className="md:col-span-1">
             <div className="mb-6 flex items-center gap-3">
               <div className="relative p-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-neon-rose">
-                <img src={logoImg} alt="Coach Hanan Khalid Logo" className="h-12 w-auto object-contain rounded-full" />
+                <img src="/hanan-logo.webp" alt="Coach Hanan Khalid Logo" className="h-12 w-auto object-contain rounded-full" />
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="text-lg font-bold text-white tracking-wide">د/ك : حنان خالد</span>
-                <span className="text-[10px] font-semibold tracking-widest uppercase text-gold">Women's Fitness Coach</span>
+                <span className="text-lg font-bold text-white tracking-wide">{t('د. حنان خالد', 'Dr. Hanan Khalid')}</span>
+                <span className="text-[10px] font-semibold tracking-widest uppercase text-gold">{t('تدريب وتغذية أونلاين', 'Online fitness coach')}</span>
               </div>
             </div>
 
@@ -111,11 +110,9 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="py-6 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid rgba(239,208,213,0.1)' }}>
           <p className={`text-xs text-taupe/60 text-center ${lang === 'ar' ? 'md:text-right' : 'md:text-left'} font-medium`}>
-            © 2025 د/ك : حنان خالد - Women's Fitness Coach. {t('جميع الحقوق محفوظة.', 'All Rights Reserved.')}
+            © {new Date().getFullYear()} {t('د. حنان خالد', 'Dr. Hanan Khalid')} - {t('تدريب وتغذية أونلاين', 'Online fitness coach')}. {t('جميع الحقوق محفوظة.', 'All Rights Reserved.')}
           </p>
-          <p className="text-xs text-gold font-bold text-center">
-            {t('منظومة رقمية صُممت خصيصاً للمرأة ✦', 'A digital system designed exclusively for women ✦')}
-          </p>
+          <a className="coach-link" href="/privacy">{t('خصوصية البيانات', 'Privacy')}</a>
         </div>
       </div>
     </footer>

@@ -15,23 +15,13 @@ export default function OutcomesSection() {
             {t('ثمار التزامكِ', 'Fruits of Your Commitment')}
           </div>
           <h2 className="animate-on-scroll delay-1 section-heading mb-4">
-            {lang === 'ar' ? (
-              <>
-                النتائج التي{' '}
-                <span className="gradient-text">ستشاهدينها مع الالتزام.</span>
-              </>
-            ) : (
-              <>
-                The Results You Will{' '}
-                <span className="gradient-text">Witness With Consistency.</span>
-              </>
-            )}
+            {t('كيف نلاحظ تقدّمكِ؟', 'How we recognize your progress')}
           </h2>
           <div className="divider-gold mb-6" />
           <p className="animate-on-scroll delay-2 section-subheading">
             {t(
-              'الالتزام بالمنظومة يضمن لكِ تحولاً جذاباً ملحوظاً في شكل الجسم، مشدوداً بالكامل ومنسقاً بطريقة تزيدكِ ثقة وجاذبية.',
-              'Consistent dedication to the program ensures an enviable feminine transformation — tightly sculpted and balanced to elevate your confidence and allure.'
+              'نختار معًا ما نتابعه وفق هدفكِ، من قوّتكِ أثناء التمرين إلى نشاطكِ خلال اليوم.',
+              'Together we choose what to track for your goals, from strength during workouts to energy throughout the day.'
             )}
           </p>
         </div>
@@ -59,9 +49,6 @@ export default function OutcomesSection() {
                   (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(239,208,213,0.18)';
                 }}
               >
-                <div className="text-3xl mb-3 transition-transform duration-300 group-hover:scale-110">
-                  {outcome.icon}
-                </div>
                 <h3 className="text-sm md:text-base font-bold text-white group-hover:text-cream transition-colors leading-tight">
                   {lang === 'en' && outcome.titleEn ? outcome.titleEn : outcome.title}
                 </h3>
@@ -70,15 +57,6 @@ export default function OutcomesSection() {
           ))}
         </div>
 
-        {/* Encouraging Note */}
-        <div className="animate-on-scroll delay-4 text-center">
-          <div className="inline-block p-6 rounded-2xl bg-dark-800/80 border border-beige/20 text-cream max-w-2xl text-sm font-bold shadow-luxury">
-            {t(
-              '✨ التزامكِ بمساركِ الخاص هو مفتاح التحول السريع. النتائج والمقاسات تبدأ بالظهور بوضوح منذ الأسبوع الثالث!',
-              '✨ Consistency in your specialized path is the master key to rapid transformation. Noticeable body contour changes and measurement drops begin visibly from week three!'
-            )}
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -1,22 +1,12 @@
-import { getBmiAnalysis, getPathCompatibility, type ValidRegistration } from './registration.ts';
-
-const locationLabels: Record<string, string> = { home: 'المنزل', gym: 'الجيم', both: 'المنزل والجيم معاً' };
-const levelLabels: Record<string, string> = { beginner: 'مبتدئة', intermediate: 'متوسطة', advanced: 'متقدمة' };
-const lifestyleLabels: Record<string, string> = {
-  office: 'عمل مكتبي — جلوس معظم اليوم', active: 'حركة كثيرة — وقوف وتنقل مستمر',
-  student: 'دراسة ومشي كثير', housewife: 'ربة منزل نشطة',
-};
+import { calculateBmi, type ValidRegistration } from './registration.ts';
+import { challenges, choiceLabel, equipment, goals, gymSupport, locations, levels, lifestyles } from './assessment.ts';
 
 export function buildFormData(data: ValidRegistration, submittedAt: string) {
   const { height, weight, ...details } = data;
-  const bmi = Number((weight / ((height / 100) ** 2)).toFixed(1));
-  const analysis = getBmiAnalysis(bmi);
   return {
-    ...details, heightCm: height, weightKg: weight, bmi,
-    bmiCategory: analysis.category, physicalNeed: analysis.physicalNeed,
-    pathCompatibility: getPathCompatibility(analysis.physicalNeed, data.pathId),
-    trainingLocationLabel: locationLabels[data.trainingLocation],
-    experienceLevelLabel: levelLabels[data.experienceLevel], lifestyleLabel: lifestyleLabels[data.lifestyle],
+    ...details, heightCm: height, weightKg: weight, bmi: calculateBmi(height, weight),
+    trainingLocationLabel: choiceLabel(locations, data.trainingLocation, 'ar'),
+    experienceLevelLabel: choiceLabel(levels, data.experienceLevel, 'ar'), lifestyleLabel: choiceLabel(lifestyles, data.lifestyle, 'ar'),
     submittedAt,
     submittedAtDisplay: new Intl.DateTimeFormat('ar-EG', {
       timeZone: 'Asia/Riyadh', year: 'numeric', month: 'numeric', day: 'numeric',
@@ -31,17 +21,32 @@ function escapeHtml(value: string | number) {
 }
 
 export function buildRegistrationEmail(id: string, form: ReturnType<typeof buildFormData>, from: string, recipient: string) {
-  const fields: [string, string | number][] = [
+  const fields: [string, string | number][] = [];
+  if (form.firstName) fields.push(['الاسم', form.firstName]);
+  fields.push(
+    ['التواصل المفضل', form.preferredContact === 'instagram' ? 'إنستغرام' : 'واتساب'],
     ['باقة الاشتراك', `${form.selectedPlan.name} — ${form.selectedPlan.priceSAR} ريال / ${form.selectedPlan.duration}`],
-    ['رقم الواتساب', form.phone], ['يوزر الإنستجرام', form.instagram],
+    ['رقم الواتساب', form.phone], ['يوزر الإنستجرام', form.instagram || '—'],
     ['دولة الإقامة', form.country], ['دولة ورمز الهاتف', `${form.phoneCountryName} (${form.phoneCountryCode})`],
     ['العمر', form.age], ['الطول سم', form.heightCm], ['الوزن كغ', form.weightKg],
-    ['مؤشر BMI', `${form.bmi} (${form.bmiCategory})`], ['توافق المسار مع البدن', form.pathCompatibility],
+    ['مؤشر الكتلة الأولي', form.bmi],
     ['المسار المختار', form.pathName], ['مكان التدريب', form.trainingLocationLabel],
     ['مستوى المتدربة', form.experienceLevelLabel], ['أيام التدريب أسبوعياً', form.trainingDays],
-    ['نمط الحياة', form.lifestyleLabel], ['المشاكل الصحية', form.healthIssues], ['الأدوية', form.medications],
+    ['نمط الحياة', form.lifestyleLabel],
     ['لغة النموذج', form.language === 'ar' ? 'العربية' : 'الإنجليزية'], ['وقت الطلب بتوقيت الرياض', form.submittedAtDisplay],
-  ];
+  );
+  const answers = form.assessment;
+  if (answers) {
+    fields.push(
+      ['الهدف التفصيلي', choiceLabel(goals[form.pathId], answers.goal, 'ar')],
+      ['التحدي', choiceLabel(challenges, answers.challenge, 'ar')],
+    );
+    if (answers.machineExperience) fields.push(['استخدمت أجهزة النادي من قبل', answers.machineExperience === 'yes' ? 'نعم' : 'لا']);
+    if (answers.gymDays) fields.push(['أيام النادي', answers.gymDays]);
+    if (answers.equipment.length) fields.push(['أدوات المنزل', answers.equipment.map(id => choiceLabel(equipment, id, 'ar')).join('، ')]);
+    if (answers.gymSupport.length) fields.push(['أولويات النادي', answers.gymSupport.map(id => choiceLabel(gymSupport, id, 'ar')).join('، ')]);
+  }
+  fields.push(['الملاحظات الصحية والأدوية', 'راجعي تفاصيل الطلب المحفوظة قبل إعداد الخطة.']);
   return {
     from, to: [recipient],
     subject: `طلب اشتراك جديد #${id.slice(0, 8)} — ${form.country.replace(/[\r\n]/g, ' ')}`,

@@ -24,23 +24,13 @@ export default function NutritionSection() {
             {t('استراتيجية التغذية الذكية', 'Smart Nutrition Strategy')}
           </div>
           <h2 className="animate-on-scroll delay-1 section-heading mb-4">
-            {lang === 'ar' ? (
-              <>
-                تغذيتكِ استراتيجية نمو،{' '}
-                <span className="gradient-text">وليست حرماناً.</span>
-              </>
-            ) : (
-              <>
-                Your Nutrition is a Growth Strategy,{' '}
-                <span className="gradient-text">Not Deprivation.</span>
-              </>
-            )}
+            {t('وجبات من مطبخكِ تناسب يومكِ', 'Meals that fit your kitchen and routine')}
           </h2>
           <div className="divider-gold mb-6" />
           <p className="animate-on-scroll delay-2 section-subheading">
             {t(
-              'التغذية الذكية هي وقود التحول الجسدي. نمنحكِ أنظمة مرنة ومحسوبة بدقة لضمان أعلى مستويات الطاقة وسرعة استجابة الجسم.',
-              'Smart nutrition is the true engine of physical transformation. We formulate flexible, scientifically calculated plans ensuring peak daily energy and rapid body response.'
+              'أرتّب وجباتكِ حول أوقاتكِ وأفضّل استخدام أطعمة تحبّينها، مع بدائل تناسب ما يتوفّر في بيتكِ.',
+              'I plan meals around your schedule, using foods you enjoy and alternatives you can find at home.'
             )}
           </p>
         </div>
@@ -78,13 +68,6 @@ export default function NutritionSection() {
                   {card.icon}
                 </div>
 
-                {/* Subtitle tag */}
-                <div className="mb-2">
-                  <span className="text-[11px] font-bold tracking-widest text-gold uppercase">
-                    {lang === 'ar' ? card.titleEn : card.title}
-                  </span>
-                </div>
-
                 {/* Main Title */}
                 <h3 className="text-lg md:text-xl font-bold text-white mb-3 group-hover:text-cream transition-colors">
                   {lang === 'ar' ? card.title : card.titleEn}
@@ -105,22 +88,6 @@ export default function NutritionSection() {
           ))}
         </div>
 
-        {/* Bottom feature note */}
-        <div className="animate-on-scroll delay-3 mt-12 text-center">
-          <div
-            className="inline-block px-8 py-4 rounded-2xl text-sm text-cream font-bold"
-            style={{
-              background: 'linear-gradient(135deg, rgba(90,33,53,0.6), rgba(31,8,17,0.8))',
-              border: '1px solid rgba(239,208,213,0.3)',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-            }}
-          >
-            {t(
-              '💡 خطط غذائية مرنة ومصممة بأطعمة بلدكِ — سهولة وسرعة في التطبيق بدون تكاليف إضافية',
-              '💡 Flexible nutrition plans crafted with groceries from your own country — effortless and sustainable without extra expenses'
-            )}
-          </div>
-        </div>
       </div>
     </section>
   );

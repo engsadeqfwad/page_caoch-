@@ -13,7 +13,7 @@ const pathColors: Record<string, { gradient: string; accent: string; badgeBg: st
   'therapeutic-health': { gradient: 'linear-gradient(135deg, #BA785C 0%, #5A2135 100%)', accent: '#EFD0D5', badgeBg: 'rgba(186,120,92,0.25)' },
 };
 
-export default function PathCards() {
+export default function PathCards({ selectPath }: { selectPath: (id: string) => void }) {
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const { lang, t, dir } = useLang();
 
@@ -32,8 +32,8 @@ export default function PathCards() {
           <h2 className="animate-on-scroll delay-1 section-heading mb-6">
             {lang === 'ar' ? (
               <>
-                حدد هدفكِ.{' '}
-                <span className="gradient-text">وانطلقي في مساركِ المصمم.</span>
+                حدّدي هدفكِ.{' '}
+                <span className="gradient-text">واختاري مساركِ.</span>
               </>
             ) : (
               <>
@@ -45,8 +45,8 @@ export default function PathCards() {
           <div className="divider-gold mb-6" />
           <p className="animate-on-scroll delay-2 section-subheading">
             {t(
-              'سبعة مسارات رقمية متخصصة، كل مسار يقدم منظومة متكاملة تضمن أسرع وأدق النتائج المستدامة.',
-              'Seven specialized digital paths — each offering a complete system that guarantees the fastest and most precise sustainable results.'
+              'اختاري المسار الأقرب لهدفكِ، ثم حدّدي مكان التمرين لمقارنة الباقات.',
+              'Choose your path, then select where you train to compare plans.'
             )}
           </p>
         </div>
@@ -88,9 +88,6 @@ export default function PathCards() {
                           ✓ {lang === 'en' && path.badgeEn ? path.badgeEn : path.badge}
                         </span>
                       )}
-                      <span className="text-[11px] font-bold tracking-widest uppercase text-gold">
-                        {lang === 'ar' ? path.subtitle : (path.subtitleAr || path.title)}
-                      </span>
                     </div>
                   </div>
 
@@ -118,21 +115,13 @@ export default function PathCards() {
                     ))}
                   </div>
 
-                  {/* Training tags */}
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {path.training.map((tag) => (
-                      <span key={tag} className="text-[11px] px-3 py-1 rounded-full font-semibold text-cream bg-dark-800/80 border border-beige/15">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
                   {/* CTA */}
                   <button
                     className="flex items-center gap-2 text-sm font-bold text-gold group-hover:text-white transition-all duration-300"
                     onClick={(e) => {
                       e.stopPropagation();
-                      document.querySelector('#pricing')?.scrollIntoView({ behavior: 'smooth' });
+                      selectPath(path.id);
+                      document.querySelector('#pricing')?.scrollIntoView({ block: 'start' });
                     }}
                   >
                     {t('انطلقي في هذا المسار', 'Start This Path')}

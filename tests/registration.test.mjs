@@ -105,7 +105,7 @@ beforeEach(async () => { await db.exec('truncate public.registrations'); failUpd
 after(async () => { await db?.close(); });
 
 test('saves and sends to the requested recipient with canonical plan and escaped HTML', async () => {
-  const result = await submit(payload({ healthIssues: '<script>example</script>' }));
+  const result = await submit(payload({ country: '<script>example</script>', healthIssues: 'private note', medications: 'private medication' }));
   assert.equal(result.status, 200);
   const [row] = await rows();
   assert.equal(row.id, result.body.registrationId);
@@ -115,6 +115,9 @@ test('saves and sends to the requested recipient with canonical plan and escaped
   const email = JSON.parse(mailRequests[0].body);
   assert.deepEqual(email.to, ['sadeq202077@gmail.com']);
   assert.ok(email.html.includes('&lt;script&gt;example&lt;/script&gt;'));
+  assert.equal(row.form_data.healthIssues, 'private note');
+  assert.equal(row.form_data.medications, 'private medication');
+  assert.doesNotMatch(mailRequests[0].body, /private note|private medication/);
   assert.equal(row.form_data.selectedPlan.priceSAR, 100);
   assert.equal(mailRequests[0].headers['Idempotency-Key'], 'registration/' + row.id);
 });
@@ -368,4 +371,20 @@ test('scheduled retry requires its own secret and sends only after authorization
   assert.equal(authorized.status, 200);
   assert.equal((await rows())[0].email_status, 'accepted');
   assert.equal(mailRequests.length, 1);
+});
+
+test('optional name, contact choice and training priorities use validated values', async () => {
+  const assessment = { goal: 'strength', challenge: 'time', equipment: ['bands'], gymSupport: ['form'], machineExperience: 'no', gymDays: 2 };
+  const body = payload({ assessment, trainingLocation: 'both', instagram: '', preferredContact: 'whatsapp', firstName: 'سارة' });
+  assert.equal((await submit(body)).status, 200);
+  const [row] = await rows();
+  assert.deepEqual(row.form_data.assessment, assessment);
+  assert.equal(row.form_data.instagram, '');
+  assert.match(JSON.parse(mailRequests[0].body).text, /سارة/);
+  assert.equal(validateRegistration({ ...body, preferredContact: 'instagram' }).ok, false);
+  assert.equal(validateRegistration({ ...body, pathId: 'fat-loss' }).ok, false);
+  assert.equal(validateRegistration({ ...body, trainingDays: 2 }).ok, false);
+  assert.equal(validateRegistration({ ...body, assessment: { ...assessment, equipment: ['none'] } }).ok, false);
+  assert.equal(validateRegistration({ ...body, assessment: { ...assessment, machineExperience: 'invalid' } }).ok, false);
+  assert.match(JSON.parse(mailRequests[0].body).text, /استخدمت أجهزة النادي من قبل: لا/);
 });

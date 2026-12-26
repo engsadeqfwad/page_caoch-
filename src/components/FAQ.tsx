@@ -45,11 +45,12 @@ export default function FAQ() {
               >
                 {/* Question button */}
                 <button
-                  className="w-full flex items-center justify-between gap-4 p-5 md:p-6 text-right"
+                  className="w-full flex items-center justify-between gap-4 p-5 md:p-6 text-start"
                   onClick={() => toggle(item.id)}
                   aria-expanded={openId === item.id}
+                  aria-controls={`faq-answer-${item.id}`}
                 >
-                  <span className="font-bold text-white text-sm md:text-base text-right">
+                  <span className="font-bold text-white text-sm md:text-base text-start">
                     {lang === 'en' && item.questionEn ? item.questionEn : item.question}
                   </span>
                   <div
@@ -65,12 +66,14 @@ export default function FAQ() {
 
                 {/* Answer */}
                 <div
-                  className="overflow-hidden transition-all duration-400 ease-in-out"
-                  style={{ maxHeight: openId === item.id ? '300px' : '0', opacity: openId === item.id ? 1 : 0 }}
+                  id={`faq-answer-${item.id}`}
+                  aria-hidden={openId !== item.id}
+                  className="grid transition-all duration-300 ease-in-out"
+                  style={{ gridTemplateRows: openId === item.id ? '1fr' : '0fr', opacity: openId === item.id ? 1 : 0 }}
                 >
-                  <div className="px-5 md:px-6 pb-5 md:pb-6">
+                  <div className="overflow-hidden min-h-0 px-5 md:px-6">
                     <div className="h-px mb-4" style={{ background: 'linear-gradient(90deg, rgba(239,208,213,0.3), transparent)' }} />
-                    <p className="text-taupe leading-relaxed text-sm md:text-base font-medium">
+                    <p className="text-taupe leading-relaxed text-sm md:text-base font-medium pb-5 md:pb-6">
                       {lang === 'en' && item.answerEn ? item.answerEn : item.answer}
                     </p>
                   </div>

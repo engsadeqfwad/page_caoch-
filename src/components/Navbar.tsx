@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import logoImg from '../assets/logo.png';
 import LanguageToggle from './LanguageToggle';
 import { useLang } from '../context/language';
 
@@ -13,6 +12,7 @@ export default function Navbar() {
     { label: t('المسارات', 'Paths'), href: '#paths' },
     { label: t('التغذية', 'Nutrition'), href: '#nutrition' },
     { label: t('كيف تعمل', 'How It Works'), href: '#journey' },
+    { label: t('الباقات', 'Plans'), href: '#pricing' },
     { label: t('الأسئلة', 'FAQ'), href: '#faq' },
   ];
 
@@ -49,17 +49,17 @@ export default function Navbar() {
             >
               <div className="relative p-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-neon-rose group-hover:border-gold transition-colors">
                 <img
-                  src={logoImg}
+                  src="/hanan-logo.webp"
                   alt="Coach Hanan Khalid Logo"
                   className="h-10 md:h-12 w-auto object-contain rounded-full"
                 />
               </div>
               <div className={`flex flex-col leading-tight ${lang === 'en' ? 'text-left' : 'text-right'}`}>
-                <span className="text-base md:text-lg font-bold text-white tracking-wide">
-                  {t('د/ك : حنان خالد', 'Coach: Hanan Khalid')}
+                <span className="text-sm md:text-lg font-bold text-white tracking-wide">
+                  {t('د. حنان خالد', 'Dr. Hanan Khalid')}
                 </span>
-                <span className="text-[10px] font-semibold tracking-widest uppercase text-gold">
-                  Women's Fitness Coach
+                <span className="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-gold">
+                  {t('تدريب وتغذية أونلاين', 'Online fitness coach')}
                 </span>
               </div>
             </a>
@@ -79,7 +79,7 @@ export default function Navbar() {
             </nav>
 
             {/* CTA + Language Toggle + Mobile Menu */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               {/* Language Toggle — always visible */}
               <LanguageToggle />
 
@@ -92,6 +92,7 @@ export default function Navbar() {
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="lg:hidden p-2 rounded-xl text-white bg-dark-800/80 border border-beige/20 hover:bg-dark-700 transition-colors"
+                aria-expanded={isMenuOpen}
                 aria-label={t('قائمة التنقل', 'Navigation menu')}
               >
                 {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -102,11 +103,12 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         <div
+          inert={!isMenuOpen}
           className={`lg:hidden overflow-hidden transition-all duration-500 ease-in-out ${
             isMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <div className="bg-dark-900/98 backdrop-blur-2xl border-t border-beige/15 px-4 py-6 space-y-2">
+          <div className="bg-dark-900 backdrop-blur-2xl border-t border-beige/15 px-4 py-6 space-y-2">
             {navLinks.map((link) => (
               <button
                 key={link.href}

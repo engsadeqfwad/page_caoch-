@@ -3,12 +3,10 @@ import { useLang } from '../context/language';
 const journeyStepsData = [
   {
     number: '01',
-    titleAr: 'حدد هدفكِ',
+    titleAr: 'حدّدي هدفكِ',
     titleEn: 'Define Your Goal',
     descriptionAr: 'حددي ما تسعين لإبرازه — نحت قوام، زيادة وزن صحية، خسارة دهون، أو نمط حركي قوي.',
     descriptionEn: 'Determine what you want to achieve — sculpting your physique, healthy weight gain, fat loss, or building a strong active lifestyle.',
-    icon: '🎯',
-    tag: 'Step One',
   },
   {
     number: '02',
@@ -16,8 +14,6 @@ const journeyStepsData = [
     titleEn: 'Initial Level Assessment',
     descriptionAr: 'سواء كنتِ مبتدئة أو لديكِ خبرة — يبدأ البرنامج من نقطتكِ الحالية مباشرة.',
     descriptionEn: 'Whether you\'re a beginner or experienced — the program starts directly from where you are right now.',
-    icon: '📊',
-    tag: 'Assessment',
   },
   {
     number: '03',
@@ -25,17 +21,13 @@ const journeyStepsData = [
     titleEn: 'Your Preferred Training Environment',
     descriptionAr: 'منزلكِ بحد أدنى من الأدوات أو الجيم بكامل المعدات — المنظومة تدعم الخيارين بنفس الكفاءة.',
     descriptionEn: 'Your home with minimal equipment or the gym with full gear — the system supports both options with equal efficiency.',
-    icon: '🏠',
-    tag: 'Home / Gym',
   },
   {
     number: '04',
     titleAr: 'انطلاقة مساركِ',
     titleEn: 'Your Path Begins',
-    descriptionAr: 'تغذية محسوبة الدقة + جدول تمارين مبني خصيصاً لهدفكِ لتبدئي برؤية التغير سريعاً.',
-    descriptionEn: 'Precisely calculated nutrition + a training schedule built specifically for your goal so you start seeing change quickly.',
-    icon: '🚀',
-    tag: 'Nutrition + Training',
+    descriptionAr: 'بعد التواصل وتأكيد الدفع، تصلكِ خطتكِ خلال 24 ساعة وتبدئين أول حصة.',
+    descriptionEn: 'After we talk and payment is confirmed, you receive your plan within 24 hours to begin training.',
   },
   {
     number: '05',
@@ -43,17 +35,13 @@ const journeyStepsData = [
     titleEn: 'Tracking & Documenting Progress',
     descriptionAr: 'تتبع دوري شامل للمقاسات، القوة الحركية، ومؤشرات تناسق القوام.',
     descriptionEn: 'Comprehensive periodic tracking of measurements, movement strength, and body symmetry indicators.',
-    icon: '📈',
-    tag: 'Progress Tracking',
   },
   {
     number: '06',
     titleAr: 'تطوير وتحديث مستمر',
     titleEn: 'Continuous Development & Updates',
-    descriptionAr: 'تعديلات متصاعدة في الخطة لضمان استمرار التحول السريع وعدم ثبات النتيجة.',
-    descriptionEn: 'Progressive adjustments to the plan to ensure continued rapid transformation and prevent plateau.',
-    icon: '✨',
-    tag: 'Continuous Growth',
+    descriptionAr: 'نراجع خطتكِ كل أسبوعين ونضبط التمارين والوجبات وفق تقدّمكِ.',
+    descriptionEn: 'Every two weeks, we review your progress and adjust training and meals.',
   },
 ];
 
@@ -73,8 +61,8 @@ export default function JourneyTimeline() {
           </div>
           <h2 className="animate-on-scroll delay-1 section-heading mb-4">
             {t(
-              <>{`ست خطوات دقيقة`}{' '}<span className="gradient-text">{'تقودكِ نحو التحول المشدود.'}</span></>,
-              <>{`Six precise steps`}{' '}<span className="gradient-text">{'leading you to your toned transformation.'}</span></>
+              <>{`ست خطوات دقيقة`}{' '}<span className="gradient-text">{'من اختيار الهدف إلى المتابعة.'}</span></>,
+              <>{`Six precise steps`}{' '}<span className="gradient-text">{'from planning to daily support.'}</span></>
             )}
           </h2>
           <div className="divider-gold" />
@@ -95,21 +83,12 @@ export default function JourneyTimeline() {
                 {/* Number + Icon row */}
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-4">
-                    <span
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-neon-rose"
-                      style={{ background: 'linear-gradient(135deg, rgba(90,33,53,0.9), rgba(63,20,37,0.7))', border: '1px solid rgba(239,208,213,0.3)' }}
-                    >
-                      {step.icon}
-                    </span>
-                    <span className="text-5xl font-extrabold text-gold/30" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+
+                    <span className="text-4xl font-extrabold text-rose-200/75" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                       {step.number}
                     </span>
                   </div>
-                  {step.tag && (
-                    <span className="text-[11px] font-bold px-3 py-1.5 rounded-full tracking-wide text-cream bg-dark-800/80 border border-beige/20">
-                      {step.tag}
-                    </span>
-                  )}
+
                 </div>
 
                 <h3 className="text-xl font-bold text-white mb-2 group-hover:text-cream transition-colors">

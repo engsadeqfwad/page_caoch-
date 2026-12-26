@@ -1,6 +1,5 @@
 import { useLang } from '../context/language';
-
-const WHATSAPP_CHAT_URL = 'https://wa.me/967784967209';
+import { WHATSAPP_CHAT_URL } from '../config/contact';
 
 export default function FloatingWhatsAppButton() {
   const { t } = useLang();

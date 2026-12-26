@@ -1,8 +1,11 @@
+import { validateAssessment } from './assessment.ts';
+
 // Shared by the browser and Edge Functions. Keep prices and accepted ranges here.
 export const REGISTRATION_LIMITS = {
   age: { min: 16, max: 80 },
   height: { min: 120, max: 220 },
   weight: { min: 35, max: 250 },
+  firstName: 40,
   country: 100,
   healthIssues: 2_000,
   medications: 1_000,
@@ -64,6 +67,8 @@ export function validateRegistration(input: unknown) {
   const trainingDays = boundedNumber(input.trainingDays, 2, 5, true);
   const country = boundedText(input.country, REGISTRATION_LIMITS.country);
   const phone = boundedText(input.phone, 24);
+  const firstName = boundedText(input.firstName, REGISTRATION_LIMITS.firstName);
+  const preferredContact = input.preferredContact ?? 'whatsapp';
   const instagram = boundedText(input.instagram, 31).replace(/^@/, '');
   const phoneCountryCode = boundedText(input.phoneCountryCode, 2).toUpperCase();
   const phoneCountryName = boundedText(input.phoneCountryName, 100);
@@ -75,6 +80,7 @@ export function validateRegistration(input: unknown) {
   const plan = Object.prototype.hasOwnProperty.call(REGISTRATION_PLANS, planId)
     ? REGISTRATION_PLANS[planId as keyof typeof REGISTRATION_PLANS] : null;
   const trainingLocation = boundedText(input.trainingLocation, 20);
+  const assessment = pathName ? validateAssessment(input.assessment, pathId, trainingLocation, trainingDays) : null;
   const experienceLevel = boundedText(input.experienceLevel, 20);
   const lifestyle = boundedText(input.lifestyle, 30);
   const healthIssues = boundedText(input.healthIssues, REGISTRATION_LIMITS.healthIssues);
@@ -87,7 +93,10 @@ export function validateRegistration(input: unknown) {
     trainingDays: trainingDays !== null,
     country: country.length >= 2,
     phone: /^\+[1-9]\d{6,14}$/.test(phone),
-    instagram: /^[A-Za-z0-9._]{1,30}$/.test(instagram),
+    firstName: input.firstName === undefined || input.firstName === '' || (firstName.length > 0 && !/[<>\r\n]/.test(firstName)),
+    preferredContact: preferredContact === 'whatsapp' || (preferredContact === 'instagram' && !!instagram),
+    instagram: input.instagram === undefined || input.instagram === '' || /^[A-Za-z0-9._]{1,30}$/.test(instagram),
+    assessment: input.assessment === undefined || assessment !== null,
     phoneCountryCode: /^[A-Z]{2}$/.test(phoneCountryCode),
     phoneCountryName: phoneCountryName.length > 0,
     pathId: pathName !== null,
@@ -109,8 +118,11 @@ export function validateRegistration(input: unknown) {
     submissionId,
     data: {
       age, height, weight, country, phoneCountryCode, phoneCountryName, phone,
-      instagram: `@${instagram}`, pathId, pathName, trainingLocation, experienceLevel,
+      instagram: instagram ? `@${instagram}` : '', pathId, pathName, trainingLocation, experienceLevel,
       trainingDays, lifestyle, healthIssues, medications,
+      ...(firstName && { firstName }),
+      ...(assessment && { assessment }),
+      ...(input.preferredContact !== undefined && { preferredContact: String(preferredContact) }),
       selectedPlan: { ...plan, ...getGymPricing(plan.id, trainingLocation) }, language: input.language === 'en' ? 'en' : 'ar',
     },
   };
@@ -118,18 +130,6 @@ export function validateRegistration(input: unknown) {
 
 export type ValidRegistration = Extract<ReturnType<typeof validateRegistration>, { ok: true }>['data'];
 
-export function getBmiAnalysis(bmi: number) {
-  if (bmi < 18.5) return { category: 'نقص في الوزن (يحتاج زيادة امتلاء أنثوي)', categoryEn: 'Underweight (Needs feminine fullness & weight gain)', physicalNeed: 'weight-gain', color: 'text-amber-400' };
-  if (bmi <= 21) return { category: 'متوسط (يحتاج زيادة وزن قليلة وامتلاء أنثوي)', categoryEn: 'Average (Needs slight weight gain & feminine fullness)', physicalNeed: 'moderate-gain', color: 'text-amber-300' };
-  if (bmi < 25) return { category: 'وزن طبيعي ومثالي', categoryEn: 'Normal & Ideal Weight', physicalNeed: 'ideal', color: 'text-emerald-400' };
-  if (bmi < 30) return { category: 'زيادة بسيطة في الوزن (يحتاج نحت وتنحيف)', categoryEn: 'Slight Overweight (Needs sculpting & fat loss)', physicalNeed: 'fat-loss', color: 'text-amber-300' };
-  return { category: 'زيادة ملحوظة / سمنة (يحتاج خفض دهون ونحت)', categoryEn: 'Overweight / Obesity (Needs fat reduction & sculpting)', physicalNeed: 'high-fat-loss', color: 'text-rose-400' };
-}
-
-export function getPathCompatibility(physicalNeed: string, pathId: string) {
-  const gain = ['weight-gain', 'moderate-gain'].includes(physicalNeed);
-  const loss = ['fat-loss', 'high-fat-loss'].includes(physicalNeed);
-  return (gain && pathId === 'fat-loss') || (loss && pathId === 'weight-gain')
-    ? '⚠️ المسار المختار لا يتناسب مع كتلة الجسم وتلزم المراجعة'
-    : 'لا يظهر تعارض مبدئي وفق BMI؛ تراجع المدربة ملاءمة المسار للحالة';
+export function calculateBmi(height: number, weight: number) {
+  return Number((weight / ((height / 100) ** 2)).toFixed(1));
 }

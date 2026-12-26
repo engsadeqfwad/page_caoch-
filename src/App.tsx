@@ -1,88 +1,35 @@
-import { useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import WhyResultsDifferent from './components/WhyResultsDifferent';
-import PathCards from './components/PathCards';
-import NutritionSection from './components/NutritionSection';
-import JourneyTimeline from './components/JourneyTimeline';
-import OutcomesSection from './components/OutcomesSection';
-import CommunitySection from './components/CommunitySection';
-import PricingSection from './components/PricingSection';
-import FAQ from './components/FAQ';
-import FinalCTA from './components/FinalCTA';
-import Footer from './components/Footer';
-import WizardOnboarding from './components/WizardOnboarding';
+import { lazy, Suspense, useEffect } from 'react';
+import { Link, Routes, Route, useLocation } from 'react-router-dom';
 import { useLang } from './context/language';
+import SubscribePage from './pages/SubscribePage';
+import Privacy from './pages/Privacy';
+import './coaching.css';
 
-// 1. Standalone Dedicated Questionnaire Assessment Page (First Entry / Entry Point)
-function AssessmentPage() {
+const HomePage = lazy(() => import('./pages/HomePage'));
+
+export default function App() {
+  const { t } = useLang();
+  const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    const title = pathname === '/home' ? t('البرامج والباقات', 'Programs and plans')
+      : pathname === '/privacy' ? t('خصوصية البيانات', 'Privacy')
+      : t('تقييمكِ الشخصي', 'Personal assessment');
+    document.title = title + t(' | د. حنان خالد', ' | Dr. Hanan Khalid');
+  }, [pathname, t]);
 
   return (
-    <div className="min-h-screen bg-dark-950">
-      <WizardOnboarding />
-    </div>
+    <Suspense fallback={<div role="status" className="coach-screen text-center">{t('جارٍ التحميل…', 'Loading…')}</div>}>
+      <Routes>
+        <Route path="/" element={<SubscribePage />} />
+        <Route path="/subscribe" element={<SubscribePage />} />
+        <Route path="/subscribe/:planId" element={<SubscribePage />} />
+        <Route path="/home" element={<HomePage />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="*" element={<main className="coach-screen text-center">
+          <h1>{t('تعذّر العثور على الصفحة', 'Page not found')}</h1>
+          <Link to="/" className="coach-link">{t('العودة للتقييم', 'Back to assessment')}</Link>
+        </main>} />
+      </Routes>
+    </Suspense>
   );
 }
-
-// 2. Full Website Homepage Page (/home)
-function HomePage() {
-  const { dir, lang } = useLang();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -60px 0px' }
-    );
-
-    const elements = document.querySelectorAll('.animate-on-scroll');
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className={`min-h-screen bg-dark-950 ${lang === 'ar' ? 'text-right' : 'text-left'}`} dir={dir}>
-      <Navbar />
-      <main>
-        <Hero />
-        <WhyResultsDifferent />
-        <PathCards />
-        <NutritionSection />
-        <JourneyTimeline />
-        <OutcomesSection />
-        <CommunitySection />
-        <PricingSection />
-        <FAQ />
-        <FinalCTA />
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
-function App() {
-  return (
-    <Routes>
-      {/* Root Entry Point: Dedicated Interactive Onboarding Page */}
-      <Route path="/" element={<AssessmentPage />} />
-      <Route path="/subscribe" element={<AssessmentPage />} />
-      <Route path="/subscribe/:planId" element={<AssessmentPage />} />
-      
-      {/* Full Website Homepage */}
-      <Route path="/home" element={<HomePage />} />
-    </Routes>
-  );
-}
-
-export default App;
