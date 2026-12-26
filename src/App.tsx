@@ -14,7 +14,7 @@ export default function App() {
     const title = pathname === '/home' ? t('البرامج والباقات', 'Programs and plans')
       : pathname === '/privacy' ? t('خصوصية البيانات', 'Privacy')
       : t('تقييمكِ الشخصي', 'Personal assessment');
-    document.title = title + t(' | د. حنان خالد', ' | Dr. Hanan Khalid');
+    document.title = title + t(' | د. كوتش حنان خالد', ' | Dr. Hanan Khalid');
   }, [pathname, t]);
 
   return (

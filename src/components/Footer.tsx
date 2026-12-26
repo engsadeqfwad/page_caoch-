@@ -39,7 +39,7 @@ export default function Footer() {
                 <img src="/hanan-logo.webp" alt="Coach Hanan Khalid Logo" className="h-12 w-auto object-contain rounded-full" />
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="text-lg font-bold text-white tracking-wide">{t('د. حنان خالد', 'Dr. Hanan Khalid')}</span>
+                <span className="text-lg font-bold text-white tracking-wide">{t('د. كوتش حنان خالد', 'Dr. Hanan Khalid')}</span>
                 <span className="text-[10px] font-semibold tracking-widest uppercase text-gold">{t('تدريب وتغذية أونلاين', 'Online fitness coach')}</span>
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="py-6 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid rgba(239,208,213,0.1)' }}>
           <p className={`text-xs text-taupe/60 text-center ${lang === 'ar' ? 'md:text-right' : 'md:text-left'} font-medium`}>
-            © {new Date().getFullYear()} {t('د. حنان خالد', 'Dr. Hanan Khalid')} - {t('تدريب وتغذية أونلاين', 'Online fitness coach')}. {t('جميع الحقوق محفوظة.', 'All Rights Reserved.')}
+            © {new Date().getFullYear()} {t('د. كوتش حنان خالد', 'Dr. Hanan Khalid')} - {t('تدريب وتغذية أونلاين', 'Online fitness coach')}. {t('جميع الحقوق محفوظة.', 'All Rights Reserved.')}
           </p>
           <a className="coach-link" href="/privacy">{t('خصوصية البيانات', 'Privacy')}</a>
         </div>

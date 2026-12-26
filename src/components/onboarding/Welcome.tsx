@@ -8,17 +8,17 @@ export default function Welcome({ start }: { start: () => void }) {
   return (
     <main className="coach-welcome">
       <header className="coach-mast">
-        <span>{t('د. حنان خالد', 'Dr. Hanan Khalid')}</span>
+        <span>{t('د. كوتش حنان خالد', 'Dr. Hanan Khalid')}</span>
         <LanguageToggle />
       </header>
       <div className="coach-intro reveal">
         <figure className="coach-portrait">
           <img src="/hanan.webp" srcSet="/hanan-small.webp 480w, /hanan.webp 960w"
-            sizes="(max-width: 760px) 100vw, 480px" fetchPriority="high" alt={t('الدكتورة كوتش حنان خالد', 'Dr. Hanan Khalid, your coach')} />
+            sizes="(max-width: 760px) 100vw, 480px" fetchPriority="high" alt={t('د. كوتش حنان خالد', 'Dr. Hanan Khalid, your coach')} />
         </figure>
         <div className="coach-copy">
           <p className="eyebrow">{t('تدريب وتغذية  ·  متابعة فردية أونلاين', 'Personal training & nutrition · Online coaching')}</p>
-          <h1>{t('أهلًا بكِ، أنا حنان خالد', 'Welcome, I’m Hanan Khalid')}</h1>
+          <h1>{t('أهلًا بكِ، أنا د. كوتش حنان خالد', 'Welcome, I’m Dr. Hanan Khalid')}</h1>
           <p className="intro-text">{t(
             'خلّيني أتعرّف عليكِ، وعلى هدفكِ وكيف يمرّ يومكِ، حتى أرتّب لكِ خطة تناسبكِ وأتابعكِ بنفسي خطوة بخطوة.',
             'Tell me about your goals and daily routine. I’ll build a plan around your life and personally guide you along the way.'

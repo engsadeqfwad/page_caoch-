@@ -27,7 +27,7 @@ export default function PlanCards({ place, selected, choose }: Props) {
   return (
     <div className="coach-plans">
       <p className="remote-info">{t(
-        'اشتراككِ مع الدكتورة كوتش حنان خالد للتغذية والتدريب والمتابعة الفردية أونلاين. تتمرّنين في بيتكِ أو في ناديكِ الخاص.',
+        'اشتراككِ مع د. كوتش حنان خالد للتغذية والتدريب والمتابعة الفردية أونلاين. تتمرّنين في بيتكِ أو في ناديكِ الخاص.',
         'Your plan covers personal online training, nutrition and daily coaching with Dr. Hanan Khalid. Train at home or at your own gym.'
       )}</p>
       <div className="tier-grid">

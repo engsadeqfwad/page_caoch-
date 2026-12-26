@@ -56,7 +56,7 @@ export default function Navbar() {
               </div>
               <div className={`flex flex-col leading-tight ${lang === 'en' ? 'text-left' : 'text-right'}`}>
                 <span className="text-sm md:text-lg font-bold text-white tracking-wide">
-                  {t('د. حنان خالد', 'Dr. Hanan Khalid')}
+                  {t('د. كوتش حنان خالد', 'Dr. Hanan Khalid')}
                 </span>
                 <span className="hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-gold">
                   {t('تدريب وتغذية أونلاين', 'Online fitness coach')}

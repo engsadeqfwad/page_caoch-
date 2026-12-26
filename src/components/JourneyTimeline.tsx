@@ -40,8 +40,8 @@ const journeyStepsData = [
     number: '06',
     titleAr: 'تطوير وتحديث مستمر',
     titleEn: 'Continuous Development & Updates',
-    descriptionAr: 'نراجع خطتكِ كل أسبوعين ونضبط التمارين والوجبات وفق تقدّمكِ.',
-    descriptionEn: 'Every two weeks, we review your progress and adjust training and meals.',
+    descriptionAr: 'كل أسبوع، نراجع نتائجكِ معًا ونعدّل التمارين والوجبات ليستمرّ تقدّمكِ نحو هدفكِ.',
+    descriptionEn: 'Every week, we review your progress together and adjust your workouts and meals to keep you moving toward your goal.',
   },
 ];
 

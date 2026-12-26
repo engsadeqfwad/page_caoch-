@@ -84,7 +84,7 @@ export default function Review({ a, selected, edit, choose }: Props) {
     <section className="coach-panel coach-stack">
       <p className="eyebrow">{t('تقييم أولي مبني على إجاباتكِ', 'Preliminary assessment based on your answers')}</p>
       <h2>{name ? t(`يا ${name}، هذه بداية خطتكِ`, `${name}, here’s your starting point`) : t('هذه بداية خطتكِ', 'Here’s your starting point')}</h2>
-      <p>{t('بعد إرسال طلبكِ، ستراجع الدكتورة كوتش حنان خالد إجاباتكِ بنفسها وتتواصل معكِ خلال 24 ساعة لاستكمال التقييم وتفاصيل الاشتراك.', 'After you send your request, Dr. Hanan Khalid will personally review your answers and contact you within 24 hours to complete your assessment and discuss your plan.')}</p>
+      <p>{t('بعد إرسال طلبكِ، ستراجع د. كوتش حنان خالد إجاباتكِ بنفسها وتتواصل معكِ خلال 24 ساعة لاستكمال التقييم وتفاصيل الاشتراك.', 'After you send your request, Dr. Hanan Khalid will personally review your answers and contact you within 24 hours to complete your assessment and discuss your plan.')}</p>
       <div className="coach-byline">
         <img src="/hanan-small.webp" width="48" height="48" alt="" />
         <h3>{t('كيف ستكون خطتكِ معي؟', 'How we’ll work together')}</h3>

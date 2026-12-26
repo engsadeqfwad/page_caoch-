@@ -46,7 +46,7 @@ export default function Order({ a, plan, registrationId, busy, submit, error }: 
       {registrationId ? <>
         <CheckCircle2 className="text-emerald-300" size={44} />
         <h2>{name ? t(`وصلني طلبكِ يا ${name}`, `I got your request, ${name}`) : t('وصلني طلبكِ، شكرًا لثقتكِ', 'Thank you, I received your request')}</h2>
-        <p>{t('أنا الدكتورة كوتش حنان خالد. سأراجع تفاصيلكِ بنفسي وأتواصل معكِ خلال 24 ساعة لاستكمال تقييمكِ وتفاصيل الاشتراك.', 'I’m Dr. Hanan Khalid. I’ll personally review your answers and contact you within 24 hours to complete your assessment and discuss your plan.')}</p>
+        <p>{t('أنا د. كوتش حنان خالد. سأراجع تفاصيلكِ بنفسي وأتواصل معكِ خلال 24 ساعة لاستكمال تقييمكِ وتفاصيل الاشتراك.', 'I’m Dr. Hanan Khalid. I’ll personally review your answers and contact you within 24 hours to complete your assessment and discuss your plan.')}</p>
       </> : <h2>{t('راجعي طلب اشتراككِ', 'Review your request')}</h2>}
       <dl className="receipt">
         <div><dt>{t('الباقة', 'Plan')}</dt><dd>{t(plan.description, plan.descriptionEn || plan.nameEn)}</dd></div>

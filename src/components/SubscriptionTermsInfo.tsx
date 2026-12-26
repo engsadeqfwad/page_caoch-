@@ -11,7 +11,7 @@ export default function SubscriptionTermsInfo() {
       <details>
         <summary>{t('تفاصيل المتابعة وشروط الاشتراك', 'Coaching details and terms')}</summary>
         <ul className="focus-list">
-          <li>{t('تتمرّنين في بيتكِ أو ناديكِ الخاص، وتراجعين مع حنان خطتكِ كل أسبوعين.', 'Train at home or your own gym. Review your plan with Hanan every two weeks.')}</li>
+          <li>{t('تتمرّنين في بيتكِ أو ناديكِ الخاص. تراجع حنان نتائجكِ معكِ وتعدّل خطتكِ كل أسبوع.', 'Train at home or at your own gym. Hanan reviews your progress with you and adjusts your plan every week.')}</li>
           <li>{t('أخبري حنان بأي تعليمات طبية تخصّ النشاط قبل البدء، وابدئي عند استلام جدولكِ وفق ما تتفقان عليه.', 'Share any medical guidance about activity with Hanan before starting. Begin when you receive your schedule as agreed.')}</li>
           <li>{t('البرنامج لاستخدامكِ الشخصي فقط. يُمنع نشره أو مشاركته. تأكيد الدفع يعني موافقتكِ على شروط الاشتراك.', 'The program is for your personal use only. Sharing or publishing it is prohibited. Payment confirms acceptance of these terms.')}</li>
         </ul>

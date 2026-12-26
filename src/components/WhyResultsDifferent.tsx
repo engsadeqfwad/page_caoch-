@@ -17,7 +17,7 @@ export default function WhyResultsDifferent() {
     {
       icon: MessagesSquare,
       title: t('متابعة يومية معي', 'Daily check-ins with me'),
-      text: t('تشاركينني ما أنجزتِه وتخبرينني بما صعب عليكِ. نختار البدائل معًا ونراجع برنامجكِ كل أسبوعين.', 'Tell me what you completed and what felt difficult. We’ll find alternatives and review your program every two weeks.'),
+      text: t('تشاركينني ما أنجزتِه وتخبرينني بما صعب عليكِ. نختار البدائل معًا، وأعدّل خطتكِ كل أسبوع ليستمرّ تقدّمكِ.', 'Tell me what you completed and what felt difficult. We’ll find alternatives together, and I’ll adjust your plan every week to keep you progressing.'),
     },
   ];
   return (

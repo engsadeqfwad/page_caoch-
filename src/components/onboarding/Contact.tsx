@@ -18,7 +18,7 @@ export default function Contact({ a, update }: { a: Answers; update: Update }) {
   ) : [];
   return <>
     <h2>{t('كيف أتواصل معكِ؟', 'How can I reach you?')}</h2>
-    <p>{t('بعد إرسال الطلب، ستتواصل معكِ الدكتورة كوتش حنان خالد بنفسها خلال 24 ساعة.', 'Dr. Hanan Khalid will personally contact you within 24 hours of your request.')}</p>
+    <p>{t('بعد إرسال الطلب، ستتواصل معكِ د. كوتش حنان خالد بنفسها خلال 24 ساعة.', 'Dr. Hanan Khalid will personally contact you within 24 hours of your request.')}</p>
     <label className="coach-field">
       {t('دولة الإقامة', 'Country of residence')}
       <input autoComplete="country-name" dir="auto" className="form-input" maxLength={REGISTRATION_LIMITS.country}
