@@ -93,27 +93,76 @@ async function fillInput(window, element, value) {
   await settle();
 }
 
+async function reachPlanSelection(window, button) {
+  button('ابدئي الآن').click();
+  await settle();
+  for (let question = 0; question < 7; question++) {
+    button('متابعة').click();
+    await settle();
+  }
+  assert.match(window.document.querySelector('h2').textContent, /الاعتبارات الصحية/);
+  await fillInput(window, window.document.querySelector('textarea'), 'لا يوجد');
+  await fillInput(window, window.document.querySelector('input[maxlength="1000"]'), 'لا يوجد');
+  button('متابعة').click();
+  await settle();
+  assert.match(window.document.querySelector('h2').textContent, /وسائل التواصل/);
+  await fillInput(window, window.document.querySelector('[autocomplete="country-name"]'), 'السعودية');
+  await fillInput(window, window.document.querySelector('[type="tel"]'), '0512345678');
+  await fillInput(window, window.document.querySelector('input[placeholder="username"]'), 'registration_test');
+  button('إظهار التوصية والنتيجة ✨').click();
+  await settle();
+}
+
+test('final plan cards follow the current training location after editing answers', async () => {
+  const { window, button, requests } = await assessment(390);
+  const buttons = () => [...window.document.querySelectorAll('button')];
+  function checkCardPrices(expected) {
+    const cards = [...window.document.querySelectorAll('h3')].map((heading) => heading.parentElement);
+    assert.equal(cards.length, expected.length);
+    cards.forEach((card, index) => {
+      const [plan, sar, usd] = expected[index];
+      assert.ok(card.querySelector('h3').textContent.includes(plan));
+      const labels = [...card.querySelectorAll('span')].map((span) => span.textContent.trim());
+      assert.ok(labels.includes(String(sar)) && labels.includes(usd + '$'), card.textContent);
+    });
+  }
+
+  try {
+    await reachPlanSelection(window, button);
+    const home = [['Plus', 100, 25], ['Premium', 150, 40]];
+    const gym = [['Plus', 200, 50], ['Premium', 250, 75]];
+    checkCardPrices(home);
+    for (const [location, prices] of [['في الجيم', gym], ['في المنزل', home], ['المنزل والجيم معاً', gym]]) {
+      button('الرجوع لتعديل إجاباتكِ أو قياساتكِ').click();
+      await settle();
+      for (let question = 8; question > 3; question--) {
+        button('السابق').click();
+        await settle();
+      }
+      buttons().find((item) => item.textContent.includes(location)).click();
+      await settle();
+      for (let question = 3; question < 8; question++) {
+        button('متابعة').click();
+        await settle();
+      }
+      button('إظهار التوصية والنتيجة ✨').click();
+      await settle();
+      checkCardPrices(prices);
+    }
+    buttons().find((item) => item.textContent.includes('Premium') && item.textContent.includes('واعتمدي')).click();
+    await settle();
+    assert.equal(requests[0].trainingLocation, 'both');
+    assert.equal(requests[0].selectedPlan.priceSAR, 250);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
 for (const missing of ['none', 'randomUUID', 'timeout', 'hasOwn']) {
   test(`full mobile submission works without ${missing}`, async () => {
     const { window, errors, button, requests } = await assessment(390);
     try {
-      button('ابدئي الآن').click();
-      await settle();
-      for (let question = 0; question < 7; question++) {
-        button('متابعة').click();
-        await settle();
-      }
-      assert.match(window.document.querySelector('h2').textContent, /الاعتبارات الصحية/);
-      await fillInput(window, window.document.querySelector('textarea'), 'لا يوجد');
-      await fillInput(window, window.document.querySelector('input[maxlength="1000"]'), 'لا يوجد');
-      button('متابعة').click();
-      await settle();
-      assert.match(window.document.querySelector('h2').textContent, /وسائل التواصل/);
-      await fillInput(window, window.document.querySelector('[autocomplete="country-name"]'), 'السعودية');
-      await fillInput(window, window.document.querySelector('[type="tel"]'), '0512345678');
-      await fillInput(window, window.document.querySelector('input[placeholder="username"]'), 'registration_test');
-      button('إظهار التوصية والنتيجة ✨').click();
-      await settle();
+      await reachPlanSelection(window, button);
       if (missing === 'randomUUID') window.crypto.randomUUID = undefined;
       if (missing === 'timeout') window.AbortSignal.timeout = undefined;
       if (missing === 'hasOwn') window.eval('Object.hasOwn = undefined');

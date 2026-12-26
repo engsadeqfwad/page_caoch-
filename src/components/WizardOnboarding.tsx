@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 import { paths, pricingTiers } from '../data';
+import type { PricingTier } from '../types';
 import SubscriptionTermsInfo from './SubscriptionTermsInfo';
 import LanguageToggle from './LanguageToggle';
 import WheelPicker from './WheelPicker';
@@ -25,7 +26,7 @@ import { useLang } from '../context/language';
 import { phoneCountries, type PhoneCountry } from '../data/phoneCountries';
 import WizardTopBar from './WizardTopBar';
 import FloatingWhatsAppButton from './FloatingWhatsAppButton';
-import { REGISTRATION_LIMITS, REGISTRATION_PLANS, UUID_PATTERN, getBmiAnalysis, validateRegistration } from '../../supabase/functions/_shared/registration';
+import { REGISTRATION_LIMITS, REGISTRATION_PLANS, UUID_PATTERN, getBmiAnalysis, getGymPricing, validateRegistration } from '../../supabase/functions/_shared/registration';
 import { clearSubmissionAttempt, normalizePhoneInput, registrationStorage, sendRegistrationRequest, submissionIdFor } from '../lib/registration';
 
 const SECURE_REGISTRATION_ENDPOINT = import.meta.env.VITE_REGISTRATION_ENDPOINT?.trim()
@@ -186,12 +187,11 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
   };
 
   // Keep the same attempt ID after timeouts so a saved request is never inserted twice.
-  const submitRegistration = async (planId: string) => {
+  const submitRegistration = async (chosenTier: PricingTier) => {
     if (submitting.current) return;
     submitting.current = true;
     setLoadingSubmit(true);
     setErrorMsg('');
-    const chosenTier = pricingTiers.find((tier) => tier.id === planId) || pricingTiers[0];
     const payload = {
       age: formData.age, country: formData.country.trim(),
       phoneCountryCode: selectedCountry.code, phoneCountryName: selectedCountry.name,
@@ -220,7 +220,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
         { ...payload, submissionId: attempt.current.id });
       if (res.ok && result?.success === true && typeof result.registrationId === 'string' && UUID_PATTERN.test(result.registrationId)) {
         setRegistrationId(result.registrationId);
-        setFormData((current) => ({ ...current, selectedPlanId: planId }));
+        setFormData((current) => ({ ...current, selectedPlanId: chosenTier.id }));
         clearSubmissionAttempt(storage);
         setStep('success');
         window.scrollTo(0, 0);
@@ -332,6 +332,9 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
   // RENDER STEP 3: RECOMMENDATION & PACKAGE SELECTION
   // -------------------------------------------------------------
   if (step === 'recommendation') {
+    const availableTiers = pricingTiers
+      .map((tier) => ({ ...tier, ...getGymPricing(tier.id, formData.trainingLocation) }))
+      .sort((a, b) => Number(b.id === formData.selectedPlanId) - Number(a.id === formData.selectedPlanId));
     return (
       <div className="min-h-screen bg-dark-950 flex flex-col relative px-4 py-4" dir={dir}>
         {/* Top Header Bar without background */}
@@ -376,7 +379,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
 
           {/* Pricing Tiers Grid */}
           <div className="grid md:grid-cols-2 gap-6">
-            {[...pricingTiers].sort((a, b) => Number(b.id === formData.selectedPlanId) - Number(a.id === formData.selectedPlanId)).map((tier) => (
+            {availableTiers.map((tier) => (
               <div
                 key={tier.id}
                 className="p-6 md:p-8 rounded-3xl border relative flex flex-col justify-between transition-all duration-300 hover:scale-[1.01]"
@@ -418,7 +421,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
                 </div>
 
                 <button
-                  onClick={() => submitRegistration(tier.id)}
+                  onClick={() => submitRegistration(tier)}
                   disabled={loadingSubmit}
                   className="w-full py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-gold via-amber-500 to-gold text-dark-950 shadow-neon-gold hover:opacity-95 active:scale-[0.98]"
                 >

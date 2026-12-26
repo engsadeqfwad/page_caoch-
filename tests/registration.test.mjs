@@ -139,6 +139,19 @@ test('unknown plans and paths are rejected without saving', async () => {
   assert.equal((await rows()).length, 0);
 });
 
+for (const trainingLocation of ['home', 'gym', 'both']) {
+  test(`saves and emails the correct price for ${trainingLocation} training`, async () => {
+    for (const [id, homePrice, gymPrice] of [['plus', 100, 200], ['premium', 150, 250]]) {
+      const expected = trainingLocation === 'home' ? homePrice : gymPrice;
+      const result = await submit(payload({ trainingLocation, selectedPlan: { id, priceSAR: 1 } }));
+      assert.equal(result.status, 200);
+      const row = (await rows()).find((item) => item.id === result.body.registrationId);
+      assert.equal(row.form_data.selectedPlan.priceSAR, expected);
+      assert.ok(JSON.parse(mailRequests.at(-1).body).text.includes(expected + ' ريال'));
+    }
+  });
+}
+
 test('same attempt creates exactly one row and one email, even after the rate limit', async () => {
   const body = payload();
   const first = await submit(body);

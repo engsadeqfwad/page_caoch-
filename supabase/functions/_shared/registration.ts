@@ -13,6 +13,17 @@ export const REGISTRATION_PLANS = {
   premium: { id: 'premium', name: 'باقة الـ 3 أشهر (Premium)', priceSAR: 150, duration: 'ثلاثة أشهر (3 Months)' },
 } as const;
 
+export type RegistrationPlanId = keyof typeof REGISTRATION_PLANS;
+
+const GYM_PRICES = {
+  plus: { priceSAR: 200, priceUSD: 50 },
+  premium: { priceSAR: 250, priceUSD: 75 },
+} as const;
+
+export function getGymPricing(planId: RegistrationPlanId, trainingLocation: string) {
+  return trainingLocation === 'gym' || trainingLocation === 'both' ? GYM_PRICES[planId] : undefined;
+}
+
 export const REGISTRATION_PATHS = {
   'feminine-shape': 'القوام الأنثوي',
   'weight-gain': 'زيادة الوزن الصحية والأنثوية',
@@ -100,7 +111,7 @@ export function validateRegistration(input: unknown) {
       age, height, weight, country, phoneCountryCode, phoneCountryName, phone,
       instagram: `@${instagram}`, pathId, pathName, trainingLocation, experienceLevel,
       trainingDays, lifestyle, healthIssues, medications,
-      selectedPlan: { ...plan }, language: input.language === 'en' ? 'en' : 'ar',
+      selectedPlan: { ...plan, ...getGymPricing(plan.id, trainingLocation) }, language: input.language === 'en' ? 'en' : 'ar',
     },
   };
 }

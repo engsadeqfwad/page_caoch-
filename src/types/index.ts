@@ -1,3 +1,5 @@
+import type { RegistrationPlanId } from '../../supabase/functions/_shared/registration';
+
 export interface Path {
   id: string;
   number: string;
@@ -46,7 +48,7 @@ export interface FeatureItem {
 }
 
 export interface PricingTier {
-  id: string;
+  id: RegistrationPlanId;
   name: string;
   nameEn: string;
   description: string;
