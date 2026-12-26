@@ -60,6 +60,11 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
     const { window, errors, button } = await assessment(width, lang);
     try {
       assert.equal(window.document.querySelector('a[href="/home"]'), null);
+      if (lang === 'ar') {
+        const heading = window.document.querySelector('.coach-copy h1');
+        assert.equal(heading.firstChild.textContent, 'أهلًا بكِ');
+        assert.equal(heading.querySelector('br + span').textContent, 'أنا د. كوتش حنان خالد');
+      }
       button(lang === 'ar' ? 'ابدئي تقييمكِ الشخصي' : 'Start my assessment').click();
       await settle();
       assert.match(window.document.querySelector('h3').textContent,

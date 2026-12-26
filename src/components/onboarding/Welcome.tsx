@@ -18,7 +18,10 @@ export default function Welcome({ start }: { start: () => void }) {
         </figure>
         <div className="coach-copy">
           <p className="eyebrow">{t('تدريب وتغذية  ·  متابعة فردية أونلاين', 'Personal training & nutrition · Online coaching')}</p>
-          <h1>{t('أهلًا بكِ، أنا د. كوتش حنان خالد', 'Welcome, I’m Dr. Hanan Khalid')}</h1>
+          <h1>{t(
+            <>أهلًا بكِ<br /><span>أنا د. كوتش حنان خالد</span></>,
+            <>Welcome, I’m Dr. Hanan Khalid</>
+          )}</h1>
           <p className="intro-text">{t(
             'خلّيني أتعرّف عليكِ، وعلى هدفكِ وكيف يمرّ يومكِ، حتى أرتّب لكِ خطة تناسبكِ وأتابعكِ بنفسي خطوة بخطوة.',
             'Tell me about your goals and daily routine. I’ll build a plan around your life and personally guide you along the way.'

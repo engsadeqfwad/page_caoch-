@@ -52,12 +52,14 @@
 .coach-copy { grid-area: 1/1; }
 .eyebrow, .coach-stack > p.eyebrow { color: var(--apricot); font-weight: 700; font-size: .95rem; }
 .coach-copy h1 {
+  container-type: inline-size;
   font-size: clamp(2rem, 3.9vw, 3.5rem);
   font-weight: 800;
   line-height: 1.26;
   margin: 16px 0;
   text-wrap: balance;
 }
+.coach-copy h1 span { font-size: min(1em, 9.4cqi); }
 .intro-text { font-size: clamp(1rem, 1.45vw, 1.19rem); line-height: 1.9; color: var(--muted); }
 .intro-benefits { margin: 24px 0 32px; display: grid; gap: 12px; }
 .intro-benefits li, .intro-time, .coach-note, .tier-card li, .order-stages li {
