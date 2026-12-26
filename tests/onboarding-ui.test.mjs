@@ -64,6 +64,8 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
       assert.match(window.document.querySelector('h3').textContent,
         lang === 'ar' ? /كم عمرك/ : /How old are you/);
       assert.equal(window.document.querySelectorAll('[role="listbox"]').length, 1);
+      const ageContainer = window.document.querySelector('.wheel-picker').parentElement;
+      assert.equal(window.getComputedStyle(ageContainer).width, '100%', 'Age picker should not shrink to the number width');
       const trap = window.document.querySelector('[name="website"]');
       assert.ok(trap);
       // A bot-only field must not create an off-screen scroll area on RTL phones.

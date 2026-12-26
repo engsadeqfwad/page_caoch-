@@ -45,7 +45,7 @@ export default function Questions({ step, a, update, advance }: Props) {
             value={a.firstName} onChange={event => update({ firstName: event.target.value })} />
         </label>
         <h3 className="text-center">{t('كم عمركِ؟', 'How old are you?')}</h3>
-        <div className="max-w-sm mx-auto">
+        <div className="max-w-sm mx-auto w-full">
           <WheelPicker value={a.age} min={limits.age.min} max={limits.age.max} onChange={age => update({ age })}
             unit={t('سنة', 'years')} ariaLabel={t('اختيار العمر', 'Select age')} />
         </div>
