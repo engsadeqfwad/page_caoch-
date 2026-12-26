@@ -1,4 +1,5 @@
 import { REGISTRATION_PATHS, REGISTRATION_PLANS } from '../../supabase/functions/_shared/registration';
+import { planFeatures } from './coaching';
 import type { Path, NutritionCard, FeatureItem, PricingTier, FAQItem, OutcomeItem, ProgressMetric } from '../types';
 
 export const paths: Path[] = [
@@ -205,22 +206,8 @@ export const pricingTiers: PricingTier[] = [
     priceUSD: 25,
     durationEn: '2 Months',
     durationMonths: 2,
-    features: [
-      'نظام غذائي مخصص يناسب هدفكِ وروتينكِ اليومي',
-      'خطة تمارين منزلية / جيم مع شرح مفصل',
-      'متابعة يومية مستمرة ومساعدتكِ على الالتزام',
-      'تعديل النظام الغذائي وخطة التمارين بشكل دوري حسب استجابة جسمكِ وتطور نتائجكِ لضمان استمرار التقدم كل أسبوع',
-      'مجتمع نسائي خاص ومغلق بالكامل',
-      'تحديات، أسئلة ومسابقات شهرية محفزة',
-    ],
-    featuresEn: [
-      'Customized nutrition plan matched to your body goal & daily lifestyle',
-      'Detailed home / gym workout routine with video-guided exercise tutorials',
-      'Direct daily WhatsApp coaching & accountability to guarantee consistency',
-      'Regular bi-weekly updates to your diet and workout based on your body\'s response',
-      'Private, exclusive women-only community',
-      'Monthly fitness challenges, live Q&A sessions & motivating rewards',
-    ],
+    features: planFeatures('ar'),
+    featuresEn: planFeatures('en'),
     highlighted: true,
   },
   {
@@ -231,22 +218,8 @@ export const pricingTiers: PricingTier[] = [
     priceUSD: 40,
     durationEn: '3 Months',
     durationMonths: 3,
-    features: [
-      'نظام غذائي مخصص يناسب هدفكِ وروتينكِ اليومي',
-      'خطة تمارين منزلية / جيم مع شرح مفصل',
-      'متابعة يومية مستمرة ومساعدتكِ على الالتزام',
-      'تعديل النظام الغذائي وخطة التمارين بشكل دوري حسب استجابة جسمكِ وتطور نتائجكِ لضمان استمرار التقدم كل أسبوع',
-      'مجتمع نسائي خاص ومغلق بالكامل',
-      'تحديات، أسئلة ومسابقات شهرية محفزة',
-    ],
-    featuresEn: [
-      'Customized nutrition plan matched to your body goal & daily lifestyle',
-      'Detailed home / gym workout routine with video-guided exercise tutorials',
-      'Direct daily WhatsApp coaching & accountability to guarantee consistency',
-      'Regular bi-weekly updates to your diet and workout based on your body\'s response',
-      'Private, exclusive women-only community',
-      'Monthly fitness challenges, live Q&A sessions & motivating rewards',
-    ],
+    features: planFeatures('ar'),
+    featuresEn: planFeatures('en'),
     highlighted: true,
   },
 ];

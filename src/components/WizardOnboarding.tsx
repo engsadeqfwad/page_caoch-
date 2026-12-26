@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 import { paths, pricingTiers } from '../data';
+import { gymCoaching, planFeatures } from '../data/coaching';
 import type { PricingTier } from '../types';
 import SubscriptionTermsInfo from './SubscriptionTermsInfo';
 import LanguageToggle from './LanguageToggle';
@@ -66,6 +67,10 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
     selectedPlanId: initialPlanId,
     website: '',
   });
+
+  const { trainingLocation } = formData;
+  const coaching = trainingLocation === 'gym' || trainingLocation === 'both'
+    ? gymCoaching[trainingLocation][lang] : undefined;
 
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -333,7 +338,12 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
   // -------------------------------------------------------------
   if (step === 'recommendation') {
     const availableTiers = pricingTiers
-      .map((tier) => ({ ...tier, ...getGymPricing(tier.id, formData.trainingLocation) }))
+      .map((tier) => ({
+        ...tier,
+        ...getGymPricing(tier.id, trainingLocation),
+        description: coaching?.description ?? t(tier.description, tier.descriptionEn ?? tier.description),
+        features: coaching ? planFeatures(lang, coaching.training) : t(tier.features, tier.featuresEn ?? tier.features),
+      }))
       .sort((a, b) => Number(b.id === formData.selectedPlanId) - Number(a.id === formData.selectedPlanId));
     return (
       <div className="min-h-screen bg-dark-950 flex flex-col relative px-4 py-4" dir={dir}>
@@ -395,7 +405,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
                     {lang === 'ar' ? tier.name : tier.nameEn}
                   </h3>
                   <p className="text-xs text-taupe mb-6 leading-relaxed font-medium">
-                    {lang === 'en' && tier.descriptionEn ? tier.descriptionEn : tier.description}
+                    {tier.description}
                   </p>
                   
                   {/* Price Box */}
@@ -411,7 +421,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
 
                   {/* Features List */}
                   <div className="space-y-2.5 mb-8">
-                    {(lang === 'en' && tier.featuresEn ? tier.featuresEn : tier.features).map((feat, idx) => (
+                    {tier.features.map((feat, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs md:text-sm text-cream">
                         <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
                         <span className="leading-snug">{feat}</span>
@@ -502,6 +512,10 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
             <p className="text-xs text-taupe break-all">
               {t('رقم الطلب: ', 'Registration ID: ')}<span dir="ltr">{registrationId}</span>
             </p>
+
+            {coaching && (
+              <p className="text-start text-sm text-cream leading-relaxed">{coaching.confirmation}</p>
+            )}
 
             {/* Physical Alignment Note inside Success Box */}
             <div className={`p-4 rounded-2xl border space-y-1 text-xs md:text-sm font-medium ${lang === 'ar' ? 'text-right' : 'text-left'} ${

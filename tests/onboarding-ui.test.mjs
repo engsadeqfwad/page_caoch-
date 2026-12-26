@@ -116,12 +116,13 @@ async function reachPlanSelection(window, button) {
 test('final plan cards follow the current training location after editing answers', async () => {
   const { window, button, requests } = await assessment(390);
   const buttons = () => [...window.document.querySelectorAll('button')];
-  function checkCardPrices(expected) {
+  function checkCards(expected, expectedCopy) {
     const cards = [...window.document.querySelectorAll('h3')].map((heading) => heading.parentElement);
     assert.equal(cards.length, expected.length);
     cards.forEach((card, index) => {
       const [plan, sar, usd] = expected[index];
       assert.ok(card.querySelector('h3').textContent.includes(plan));
+      for (const phrase of expectedCopy) assert.ok(card.textContent.includes(phrase), phrase);
       const labels = [...card.querySelectorAll('span')].map((span) => span.textContent.trim());
       assert.ok(labels.includes(String(sar)) && labels.includes(usd + '$'), card.textContent);
     });
@@ -131,8 +132,13 @@ test('final plan cards follow the current training location after editing answer
     await reachPlanSelection(window, button);
     const home = [['Plus', 100, 25], ['Premium', 150, 40]];
     const gym = [['Plus', 200, 50], ['Premium', 250, 75]];
-    checkCardPrices(home);
-    for (const [location, prices] of [['في الجيم', gym], ['في المنزل', home], ['المنزل والجيم معاً', gym]]) {
+    const homeCopy = ['خطة تمارين منزلية / جيم مع شرح مفصل'];
+    checkCards(home, homeCopy);
+    for (const [location, prices, copy] of [
+      ['في الجيم', gym, ['في ناديكِ، وحنان تتابعكِ عن بُعد', 'ضبط المقعد', 'تتابعكِ حنان يوميًا']],
+      ['في المنزل', home, homeCopy],
+      ['المنزل والجيم معاً', gym, ['تتابعكِ حنان عن بُعد', 'بدائل منزلية', 'المتابعة اليومية']],
+    ]) {
       button('الرجوع لتعديل إجاباتكِ أو قياساتكِ').click();
       await settle();
       for (let question = 8; question > 3; question--) {
@@ -147,12 +153,20 @@ test('final plan cards follow the current training location after editing answer
       }
       button('إظهار التوصية والنتيجة ✨').click();
       await settle();
-      checkCardPrices(prices);
+      checkCards(prices, copy);
     }
-    buttons().find((item) => item.textContent.includes('Premium') && item.textContent.includes('واعتمدي')).click();
+    const toggleLanguage = () => window.document.querySelector('button[aria-label="Toggle Language"]').click();
+    toggleLanguage();
+    await settle();
+    checkCards(gym, ['Hanan coaches you remotely', 'home alternatives', 'Check in daily']);
+    buttons().find((item) => item.textContent.includes('Premium') && item.textContent.includes('Confirm')).click();
     await settle();
     assert.equal(requests[0].trainingLocation, 'both');
     assert.equal(requests[0].selectedPlan.priceSAR, 250);
+    assert.ok(window.document.body.textContent.includes('what equipment you have at home'));
+    toggleLanguage();
+    await settle();
+    assert.ok(window.document.body.textContent.includes('توزيع حصص أسبوعكِ الأول بين المكانين'));
   } finally {
     await window.happyDOM.close();
   }
