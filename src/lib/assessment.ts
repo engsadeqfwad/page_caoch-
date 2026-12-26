@@ -81,3 +81,24 @@ export function assessmentDetails(a: Answers) {
     gymDays: a.trainingLocation === 'both' ? a.gymDays : 0,
   };
 }
+
+export function validationMessage(fields: string[] | undefined, a: Answers, t: (ar: string, en: string) => string) {
+  const rejected = new Set(Array.isArray(fields) ? fields : []);
+  const has = (...keys: string[]) => keys.some(key => rejected.has(key));
+  if (has('phone', 'phoneCountryCode', 'phoneCountryName')) return t('راجعي رقم واتساب ورمز الدولة في بيانات التواصل.', 'Check your WhatsApp number and country code in your contact details.');
+  if (has('country')) return t('راجعي دولة الإقامة في بيانات التواصل.', 'Check your country of residence in your contact details.');
+  if (has('instagram', 'preferredContact')) {
+    if (!a.instagram && a.preferredContact === 'whatsapp') {
+      return t('تعذّر حفظ الطلب بواتساب فقط حاليًا. إنستغرام اختياري، احتفظنا بإجاباتكِ في هذه الصفحة لتعيدي المحاولة.', 'We couldn’t save a WhatsApp-only request right now. Instagram is optional. Your answers are still on this page so you can retry.');
+    }
+    return t('راجعي اسم مستخدم إنستغرام ووسيلة التواصل المفضّلة.', 'Check your Instagram username and preferred contact method.');
+  }
+  if (has('firstName', 'age')) return t('راجعي الاسم والعمر في ملخص إجاباتكِ.', 'Check your name and age in your answers.');
+  if (has('height', 'weight')) return t('راجعي الطول والوزن في ملخص إجاباتكِ.', 'Check your height and weight in your answers.');
+  if (has('healthIssues', 'medications')) return t('راجعي حقلي الحالة الصحية والأدوية في ملخص إجاباتكِ.', 'Check your health and medication answers.');
+  if (has('assessment', 'pathId', 'trainingLocation', 'experienceLevel', 'trainingDays', 'lifestyle')) {
+    return t('راجعي اختيارات التمرين في ملخص إجاباتكِ.', 'Review your training choices in your answers.');
+  }
+  if (has('selectedPlan')) return t('عودي لاختيار باقة المتابعة مجددًا.', 'Go back and select your plan again.');
+  return t('تعذّر استقبال طلبكِ حاليًا. إجاباتكِ ما زالت هنا، أعيدي المحاولة بعد قليل.', 'We couldn’t accept your request right now. Your answers are still here. Please try again shortly.');
+}

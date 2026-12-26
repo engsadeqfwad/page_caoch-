@@ -59,6 +59,7 @@ for (const [width, lang] of [[390, 'ar'], [360, 'ar'], [390, 'en'], [1280, 'ar']
   test(`assessment starts and navigates at ${width}px in ${lang}`, async () => {
     const { window, errors, button } = await assessment(width, lang);
     try {
+      assert.equal(window.document.querySelector('a[href="/home"]'), null);
       button(lang === 'ar' ? 'ابدئي تقييمكِ الشخصي' : 'Start my assessment').click();
       await settle();
       assert.match(window.document.querySelector('h3').textContent,
@@ -228,8 +229,10 @@ test('ten-second assessment, personal review, direct edits, final prices and pri
     checkCards(gym, 'at-home alternatives');
     await press('Choose 3 months');
     assert.equal(requests.length, 0);
+    assert.equal(doc.querySelector('a[href="/home"]'), null);
     await press('Confirm and send request');
     assert.equal(requests.length, 1);
+    assert.equal(doc.querySelector('a[href="/home"]').textContent, 'Meet your coach and explore plans');
     assert.equal(requests[0].trainingLocation, 'both');
     assert.equal(requests[0].selectedPlan.priceSAR, 250);
     assert.equal(requests[0].firstName, 'سارة');
@@ -243,6 +246,7 @@ test('ten-second assessment, personal review, direct edits, final prices and pri
     toggleLanguage();
     await settle();
     assert.ok(doc.body.textContent.includes('وصلني طلبكِ يا سارة'));
+    assert.equal(doc.querySelector('a[href="/home"]').textContent, 'تعرّفي على المدربة وتفاصيل الاشتراك');
     assert.deepEqual(errors, []);
   } finally {
     await window.happyDOM.close();
@@ -255,7 +259,11 @@ for (const missing of ['none', 'randomUUID', 'timeout', 'hasOwn']) {
     const { window, errors, button, requests } = context;
     try {
       await reachPlanSelection(context);
+      const twoMonths = window.document.querySelector('.tier-card');
+      assert.match(twoMonths.textContent, /تقدّم تلمسينه/);
+      assert.doesNotMatch(twoMonths.textContent, /بداية الالتزام|بداية مع حنان/);
       await click(button, 'اختاري باقة الشهرين');
+      assert.match(window.document.querySelector('.receipt').textContent, /تقدّم تلمسينه/);
       assert.equal(requests.length, 0);
       if (missing === 'randomUUID') window.crypto.randomUUID = undefined;
       if (missing === 'timeout') window.AbortSignal.timeout = undefined;
@@ -276,6 +284,44 @@ for (const missing of ['none', 'randomUUID', 'timeout', 'hasOwn']) {
     }
   });
 }
+
+test('a rejected registration explains the field and keeps the same attempt until saved', async () => {
+  const context = await assessment(390);
+  const { window, button, requests } = context;
+  try {
+    await reachPlanSelection(context);
+    await click(button, 'اختاري باقة الشهرين');
+    const send = window.fetch;
+    let firstId;
+    window.fetch = async (_, options) => {
+      firstId = JSON.parse(options.body).submissionId;
+      return new window.Response(JSON.stringify({ success: false, code: 'VALIDATION_ERROR', fields: ['phone'] }), { status: 400 });
+    };
+    await click(button, 'تأكيد وإرسال طلب الاشتراك');
+    assert.match(window.document.querySelector('[role="alert"]').textContent, /رقم واتساب ورمز الدولة/);
+    assert.equal(window.document.querySelector('a[href="/home"]'), null);
+    window.fetch = send;
+    await click(button, 'تأكيد وإرسال طلب الاشتراك');
+    assert.equal(requests[0].submissionId, firstId);
+    assert.ok(window.document.querySelector('a[href="/home"]'));
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
+test('privacy provides direct email and WhatsApp contacts without including private data', async () => {
+  const { window } = await assessment(360, 'ar', '/privacy');
+  try {
+    const email = window.document.querySelector('a[href^="mailto:"]');
+    const whatsapp = window.document.querySelector('a[href^="https://wa.me/"]');
+    assert.equal(email.href, 'mailto:' + email.textContent);
+    assert.equal(whatsapp.href, 'https://wa.me/967784967209');
+    assert.equal(whatsapp.textContent.replace(/\D/g, ''), '967784967209');
+    assert.equal(whatsapp.parentElement.parentElement, email.parentElement.parentElement);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
 
 test('entry assets resolve on deep links and refresh', () => {
   const html = result.output.find(file => file.fileName === 'index.html').source;

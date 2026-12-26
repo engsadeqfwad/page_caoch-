@@ -201,8 +201,8 @@ export const pricingTiers: PricingTier[] = [
   {
     ...REGISTRATION_PLANS.plus,
     nameEn: '2 Months Membership (Plus)',
-    description: 'بداية الالتزام',
-    descriptionEn: 'Building a routine',
+    description: 'تقدّم تلمسينه',
+    descriptionEn: 'Progress you can feel',
     priceUSD: 25,
     durationEn: '2 Months',
     durationMonths: 2,

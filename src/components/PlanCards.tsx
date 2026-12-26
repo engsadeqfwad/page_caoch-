@@ -40,12 +40,12 @@ export default function PlanCards({ place, selected, choose }: Props) {
               <div>
                 <div className="tier-heading">
                   <b>{longer ? t('ثلاثة أشهر', '3 months') : t('شهران', '2 months')}</b>
-                  <span>{selected === tier.id ? t('اختياركِ', 'Your choice') : longer ? t('متابعة لفترة أطول', 'Extended coaching') : t('بداية مع حنان', 'Getting started')}</span>
+                  <span>{selected === tier.id ? t('اختياركِ', 'Your choice') : longer ? t('متابعة لفترة أطول', 'Extended coaching') : t('متابعة يومية', 'Daily coaching')}</span>
                 </div>
                 <h3>{t(tier.description, tier.descriptionEn || tier.nameEn)}</h3>
                 <p>{longer
                   ? t('وقت أطول لمراجعة تقدّمكِ وتطوير تمارينكِ على مراحل.', 'More time to review progress and build up your training in stages.')
-                  : t('نرتّب وجباتكِ ونتعلّم التمارين ونبني روتينًا يناسب يومكِ.', 'Build a routine around your day, learn the exercises and organize meals.')}</p>
+                  : t('على مدار الشهرين، أتابع أداءكِ ومقاساتكِ وأعدّل تمارينكِ ووجباتكِ لتقتربي من هدفكِ.', 'Over two months, I’ll track your performance and measurements and adjust your workouts and meals as you move toward your goal.')}</p>
                 <div className="tier-cost">
                   <strong>{tier.priceSAR} {t('ريال سعودي', 'SAR')}</strong>
                   <span>{t('أو', 'or')}</span> <bdi dir="ltr">${tier.priceUSD}</bdi>

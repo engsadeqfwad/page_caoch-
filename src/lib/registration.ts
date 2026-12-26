@@ -28,6 +28,7 @@ export interface RegistrationResponse {
   success?: boolean;
   registrationId?: string;
   code?: string;
+  fields?: string[];
 }
 
 export async function sendRegistrationRequest(endpoint: string, payload: Record<string, unknown>, timeoutMs = 30_000) {

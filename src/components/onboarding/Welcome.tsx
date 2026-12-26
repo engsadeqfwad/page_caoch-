@@ -1,5 +1,4 @@
 import { ArrowLeft, CalendarCheck, Clock3, MessageCircleHeart, Utensils } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useLang } from '../../context/language';
 import LanguageToggle from '../LanguageToggle';
 import FloatingWhatsAppButton from '../FloatingWhatsAppButton';
@@ -31,7 +30,6 @@ export default function Welcome({ start }: { start: () => void }) {
           </ul>
           <button className="coach-button" onClick={start}>{t('ابدئي تقييمكِ الشخصي', 'Start my assessment')}<ArrowLeft className="ltr:rotate-180" /></button>
           <p className="intro-time"><Clock3 size={15} />{t('حوالي دقيقتين · راجعي إجاباتكِ والباقات قبل الإرسال', 'About 2 minutes · Review answers and plans before sending')}</p>
-          <Link to="/home" className="coach-link">{t('تعرّفي على المدربة وتفاصيل الاشتراك', 'Meet your coach and explore plans')}</Link>
         </div>
       </div>
       <FloatingWhatsAppButton />

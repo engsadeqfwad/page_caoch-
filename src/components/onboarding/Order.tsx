@@ -79,7 +79,7 @@ export default function Order({ a, plan, registrationId, busy, submit, error }: 
         <a href={WHATSAPP_CHAT_URL + '?text=' + encodeURIComponent(message)} target="_blank" rel="noopener noreferrer" className="coach-button">
           <MessageCircle size={20} />{t('راجعي رسالتكِ في واتساب', 'Preview your WhatsApp message')}
         </a>
-        <Link className="coach-link text-center" to="/home">{t('استكشفي تفاصيل المتابعة', 'Explore coaching details')}</Link>
+        <Link className="coach-link text-center" to="/home">{t('تعرّفي على المدربة وتفاصيل الاشتراك', 'Meet your coach and explore plans')}</Link>
       </>}
     </section>
   );

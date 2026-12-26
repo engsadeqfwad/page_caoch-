@@ -373,6 +373,31 @@ test('scheduled retry requires its own secret and sends only after authorization
   assert.equal(mailRequests.length, 1);
 });
 
+for (const [location, prices] of [['home', [100, 150]], ['gym', [200, 250]], ['both', [200, 250]]]) {
+  for (const [index, id] of ['plus', 'premium'].entries()) {
+    test(`WhatsApp-only ${location} ${id} saves the current assessment and price without Instagram`, async () => {
+      const assessment = {
+        goal: 'muscle', challenge: 'time', equipment: location === 'gym' ? [] : ['dumbbells'],
+        gymSupport: location === 'home' ? [] : ['form'], machineExperience: location === 'home' ? '' : 'no',
+        gymDays: location === 'both' ? 2 : 0,
+      };
+      const body = payload({
+        firstName: '', instagram: '', preferredContact: 'whatsapp', pathId: 'weight-gain', assessment,
+        trainingLocation: location, selectedPlan: { id, priceSAR: 1 },
+      });
+      const result = await submit(body);
+      assert.equal(result.status, 200);
+      const [row] = await rows();
+      assert.equal(row.id, result.body.registrationId);
+      assert.equal(row.form_data.selectedPlan.priceSAR, prices[index]);
+      assert.deepEqual(row.form_data.assessment, assessment);
+      assert.equal(row.form_data.instagram, '');
+      assert.equal(row.form_data.preferredContact, 'whatsapp');
+      assert.match(JSON.parse(mailRequests[0].body).text, new RegExp(prices[index] + ' ريال'));
+    });
+  }
+}
+
 test('optional name, contact choice and training priorities use validated values', async () => {
   const assessment = { goal: 'strength', challenge: 'time', equipment: ['bands'], gymSupport: ['form'], machineExperience: 'no', gymDays: 2 };
   const body = payload({ assessment, trainingLocation: 'both', instagram: '', preferredContact: 'whatsapp', firstName: 'سارة' });

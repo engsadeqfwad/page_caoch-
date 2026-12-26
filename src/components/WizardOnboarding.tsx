@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useLang } from '../context/language';
 import type { PricingTier } from '../types';
@@ -10,7 +10,7 @@ import Questions from './onboarding/Questions';
 import Analysis from './onboarding/Analysis';
 import Review from './onboarding/Review';
 import Order from './onboarding/Order';
-import { assessmentDetails, initialAnswers, phoneNumber, questionError, steps, type Step, type Answers } from '../lib/assessment';
+import { assessmentDetails, initialAnswers, phoneNumber, questionError, steps, validationMessage, type Step, type Answers } from '../lib/assessment';
 import { UUID_PATTERN, validateRegistration } from '../../supabase/functions/_shared/registration';
 import { clearSubmissionAttempt, registrationStorage, sendRegistrationRequest, submissionIdFor } from '../lib/registration';
 
@@ -69,8 +69,9 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
     };
     let requestStarted = false;
     try {
-      if (!parsedPhone || !validateRegistration(payload).ok) {
-        setErrorMsg(t('يرجى مراجعة الإجابات ووسائل التواصل قبل اعتماد الطلب.', 'Please review your answers and contact details before confirming.'));
+      const validation = validateRegistration(payload);
+      if (!validation.ok) {
+        setErrorMsg(validationMessage(validation.fields, answers, t));
         return;
       }
       const serialized = JSON.stringify(payload);
@@ -88,8 +89,10 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
         onComplete?.();
       } else if (res.status === 429) {
         setErrorMsg(t('وصلتِ إلى الحد المسموح من الطلبات. يرجى الانتظار عشر دقائق قبل المحاولة.', 'The submission limit has been reached. Please wait ten minutes before trying again.'));
-      } else if (res.status === 400 || res.status === 415 || res.status === 413) {
-        setErrorMsg(t('يرجى مراجعة البيانات المدخلة وأطوال النصوص ثم المحاولة مجدداً.', 'Please review your information and text lengths, then try again.'));
+      } else if (res.status === 413) {
+        setErrorMsg(t('حجم الطلب كبير. اختصري النصوص التي أضفتِها ثم أعيدي المحاولة.', 'The request is too large. Shorten your notes and try again.'));
+      } else if (res.status === 400 || res.status === 415) {
+        setErrorMsg(validationMessage(result?.fields, answers, t));
       } else if (res.status === 409) {
         attempt.current = null;
         clearSubmissionAttempt(storage);
@@ -130,9 +133,7 @@ export default function WizardOnboarding({ onComplete }: WizardProps) {
     if ((step === 'confirm' || step === 'success') && chosen) return <>
       {step === 'confirm' ? <WizardTopBar stepLabel={t('تأكيد الطلب', 'Confirmation')} percent={100}
         disabled={loadingSubmit} showProgress={false} onBack={() => { setErrorMsg(''); showReview(); }} />
-        : <div className="flex items-center justify-between">
-            <Link to="/home" className="coach-link">{t('الرئيسية', 'Home')}</Link><LanguageToggle />
-          </div>}
+        : <div className="flex justify-end"><LanguageToggle /></div>}
       <Order a={answers} plan={chosen} error={errorMsg} registrationId={registrationId}
         busy={loadingSubmit} submit={() => submitRegistration(chosen)} />
     </>;
