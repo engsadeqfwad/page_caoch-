@@ -144,12 +144,12 @@ test('unknown plans and paths are rejected without saving', async () => {
 
 for (const trainingLocation of ['home', 'gym', 'both']) {
   test(`saves and emails the correct price for ${trainingLocation} training`, async () => {
-    for (const [id, homePrice, gymPrice] of [['plus', 100, 200], ['premium', 150, 250]]) {
-      const expected = trainingLocation === 'home' ? homePrice : gymPrice;
-      const result = await submit(payload({ trainingLocation, selectedPlan: { id, priceSAR: 1 } }));
+    for (const [id, expected, usd] of [['plus', 100, 25], ['premium', 150, 40]]) {
+      const result = await submit(payload({ trainingLocation, selectedPlan: { id, priceSAR: 1, priceUSD: 1 } }));
       assert.equal(result.status, 200);
       const row = (await rows()).find((item) => item.id === result.body.registrationId);
       assert.equal(row.form_data.selectedPlan.priceSAR, expected);
+      assert.equal(row.form_data.selectedPlan.priceUSD, usd);
       assert.ok(JSON.parse(mailRequests.at(-1).body).text.includes(expected + ' ريال'));
     }
   });
@@ -373,8 +373,8 @@ test('scheduled retry requires its own secret and sends only after authorization
   assert.equal(mailRequests.length, 1);
 });
 
-for (const [location, prices] of [['home', [100, 150]], ['gym', [200, 250]], ['both', [200, 250]]]) {
-  for (const [index, id] of ['plus', 'premium'].entries()) {
+for (const location of ['home', 'gym', 'both']) {
+  for (const [id, price] of [['plus', 100], ['premium', 150]]) {
     test(`WhatsApp-only ${location} ${id} saves the current assessment and price without Instagram`, async () => {
       const assessment = {
         goal: 'muscle', challenge: 'time', equipment: location === 'gym' ? [] : ['dumbbells'],
@@ -389,11 +389,11 @@ for (const [location, prices] of [['home', [100, 150]], ['gym', [200, 250]], ['b
       assert.equal(result.status, 200);
       const [row] = await rows();
       assert.equal(row.id, result.body.registrationId);
-      assert.equal(row.form_data.selectedPlan.priceSAR, prices[index]);
+      assert.equal(row.form_data.selectedPlan.priceSAR, price);
       assert.deepEqual(row.form_data.assessment, assessment);
       assert.equal(row.form_data.instagram, '');
       assert.equal(row.form_data.preferredContact, 'whatsapp');
-      assert.match(JSON.parse(mailRequests[0].body).text, new RegExp(prices[index] + ' ريال'));
+      assert.match(JSON.parse(mailRequests[0].body).text, new RegExp(price + ' ريال'));
     });
   }
 }

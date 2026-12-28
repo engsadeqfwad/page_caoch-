@@ -20,7 +20,7 @@ export default function PricingSection({ path }: { path: string }) {
         <h2 className="section-heading text-center">{t('باقات المتابعة الشخصية', 'Personal coaching plans')}</h2>
         {selection && <p className="text-center">{t('مساركِ المختار', 'Selected path')} · {t(selection.title, selection.titleEn || selection.subtitle)}</p>}
         <div className="max-w-xl w-full mx-auto">
-          <Choices label={t('اختاري مكان التمرين لعرض الأسعار', 'Choose a location to see prices')}
+          <Choices label={t('اختاري مكان التمرين لعرض تفاصيل المتابعة', 'Choose a location to see coaching details')}
             options={locations} layout="row" value={place} choose={id => setPlace(id as Place)} />
         </div>
         <PlanCards place={place} choose={tier => navigate(`/subscribe/${tier.id}?${params}`)} />

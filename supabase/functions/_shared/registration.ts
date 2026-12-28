@@ -12,20 +12,11 @@ export const REGISTRATION_LIMITS = {
 } as const;
 
 export const REGISTRATION_PLANS = {
-  plus: { id: 'plus', name: 'باقة الشهرين (Plus)', priceSAR: 100, duration: 'شهران (2 Months)' },
-  premium: { id: 'premium', name: 'باقة الـ 3 أشهر (Premium)', priceSAR: 150, duration: 'ثلاثة أشهر (3 Months)' },
+  plus: { id: 'plus', name: 'باقة الشهرين (Plus)', priceSAR: 100, priceUSD: 25, duration: 'شهران (2 Months)' },
+  premium: { id: 'premium', name: 'باقة الـ 3 أشهر (Premium)', priceSAR: 150, priceUSD: 40, duration: 'ثلاثة أشهر (3 Months)' },
 } as const;
 
 export type RegistrationPlanId = keyof typeof REGISTRATION_PLANS;
-
-const GYM_PRICES = {
-  plus: { priceSAR: 200, priceUSD: 50 },
-  premium: { priceSAR: 250, priceUSD: 75 },
-} as const;
-
-export function getGymPricing(planId: RegistrationPlanId, trainingLocation: string) {
-  return trainingLocation === 'gym' || trainingLocation === 'both' ? GYM_PRICES[planId] : undefined;
-}
 
 export const REGISTRATION_PATHS = {
   'feminine-shape': 'القوام الأنثوي',
@@ -123,7 +114,7 @@ export function validateRegistration(input: unknown) {
       ...(firstName && { firstName }),
       ...(assessment && { assessment }),
       ...(input.preferredContact !== undefined && { preferredContact: String(preferredContact) }),
-      selectedPlan: { ...plan, ...getGymPricing(plan.id, trainingLocation) }, language: input.language === 'en' ? 'en' : 'ar',
+      selectedPlan: { ...plan }, language: input.language === 'en' ? 'en' : 'ar',
     },
   };
 }

@@ -1,6 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useLang } from '../context/language';
-import { getGymPricing } from '../../supabase/functions/_shared/registration';
 import { pricingTiers } from '../data';
 import { planFeatures } from '../data/coaching';
 import type { Place } from '../lib/assessment';
@@ -8,7 +7,7 @@ import type { PricingTier } from '../types';
 
 function plansFor(place: Place) {
   return pricingTiers.map(tier => ({
-    ...tier, ...getGymPricing(tier.id, place),
+    ...tier,
     features: planFeatures('ar', place), featuresEn: planFeatures('en', place),
   }));
 }

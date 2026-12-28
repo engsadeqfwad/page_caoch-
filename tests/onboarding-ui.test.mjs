@@ -185,13 +185,15 @@ test('ten-second assessment, personal review, direct edits, final prices and pri
   const { window, button, requests, errors } = context;
   const doc = window.document;
   const press = label => click(button, label);
-  function checkCards(expected, copy) {
+  function checkCards(copy) {
+    const expected = [[100, 25], [150, 40]];
     const cards = [...doc.querySelectorAll('.tier-card')];
     assert.equal(cards.length, expected.length);
     cards.forEach((card, index) => {
       const [sar, usd] = expected[index];
       assert.ok(card.querySelector('.tier-cost strong').textContent.includes(String(sar)));
       assert.equal(card.querySelector('.tier-cost bdi').textContent, '$' + usd);
+      assert.match(card.querySelector('.tier-monthly').textContent, /\b50\b/);
       assert.ok(card.textContent.includes(copy), card.textContent);
     });
   }
@@ -203,21 +205,19 @@ test('ten-second assessment, personal review, direct edits, final prices and pri
 
   try {
     await reachPlanSelection(context, { named: true, fullCountdown: true });
-    const home = [[100,25],[150,40]];
-    const gym = [[200,50],[250,75]];
-    checkCards(home, 'من البيت');
+    checkCards('من البيت');
     await editLocation();
     await press('النادي');
     await press('لا');
     await press('اختيار الأوزان');
     await press('احفظي التعديل');
-    checkCards(gym, 'وضعية الجسم');
+    checkCards('وضعية الجسم');
     assert.match(doc.body.textContent, /قبل أول استخدام/);
     await editLocation();
     await press('المنزل');
     await press('وزن الجسم');
     await press('احفظي التعديل');
-    checkCards(home, 'من البيت');
+    checkCards('من البيت');
     await editLocation();
     await press('المنزل والنادي');
     assert.equal(button('لا').getAttribute('aria-pressed'), 'false');
@@ -226,20 +226,21 @@ test('ten-second assessment, personal review, direct edits, final prices and pri
     await press('احفظي التعديل');
     await press('يومان');
     await press('احفظي التعديل');
-    checkCards(gym, 'البدائل المنزلية');
-    assert.ok(doc.body.textContent.includes('83.33'));
+    checkCards('البدائل المنزلية');
     const toggleLanguage = () => doc.querySelector('button[aria-label="Toggle Language"]').click();
     toggleLanguage();
     await settle();
-    checkCards(gym, 'at-home alternatives');
+    checkCards('at-home alternatives');
     await press('Choose 3 months');
+    assert.match(doc.querySelector('.receipt').textContent, /150 SAR or \$40/);
     assert.equal(requests.length, 0);
     assert.equal(doc.querySelector('a[href="/home"]'), null);
     await press('Confirm and send request');
     assert.equal(requests.length, 1);
     assert.equal(doc.querySelector('a[href="/home"]').textContent, 'Meet your coach and explore plans');
     assert.equal(requests[0].trainingLocation, 'both');
-    assert.equal(requests[0].selectedPlan.priceSAR, 250);
+    assert.equal(requests[0].selectedPlan.priceSAR, 150);
+    assert.match(doc.querySelector('.receipt').textContent, /150 SAR or \$40/);
     assert.equal(requests[0].firstName, 'سارة');
     assert.equal(requests[0].preferredContact, 'instagram');
     assert.equal(requests[0].assessment.gymDays, 2);
@@ -340,7 +341,7 @@ test('entry assets resolve on deep links and refresh', () => {
   }
 });
 
-test('the home page quotes both locations and passes path, plan and location to assessment', async () => {
+test('the home page keeps prices fixed and passes path, plan and location to assessment', async () => {
   const {window, button, errors} = await assessment(1280, 'ar', '/home');
   const doc = window.document;
   try {
@@ -353,9 +354,13 @@ test('the home page quotes both locations and passes path, plan and location to 
     pathButtons[2].click();
     await settle();
     assert.match(doc.querySelector('#pricing').textContent, /التنحيف والنحت/);
-    assert.match(doc.querySelector('#pricing .tier-cost').textContent, /100/);
-    await click(button, 'النادي');
-    assert.match(doc.querySelector('#pricing .tier-cost').textContent, /200/);
+    for (const location of ['المنزل', 'المنزل والنادي', 'النادي']) {
+      await click(button, location);
+      const costs = Array.from(doc.querySelectorAll('#pricing .tier-cost'), node => [
+        node.querySelector('strong').textContent, node.querySelector('bdi').textContent,
+      ]);
+      assert.deepEqual(costs, [['100 ريال سعودي', '$25'], ['150 ريال سعودي', '$40']]);
+    }
     await click(button, 'اختاري باقة الثلاثة أشهر');
     assert.equal(window.location.pathname, '/subscribe/premium');
     const search = new URLSearchParams(window.location.search);
